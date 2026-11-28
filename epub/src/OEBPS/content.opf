@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid" xml:lang="zh-CN">
   <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
-    <dc:identifier id="uid">urn:uuid:6f1f0a2e-9c4d-4f1b-8e57-2a3c5d7b9e01</dc:identifier>
-    <dc:title>微信读书 EPUB 样板书</dc:title>
-    <dc:creator id="creator">ShannonChenCHN</dc:creator>
+    <dc:identifier id="uid">urn:uuid:3c9f5a17-6d84-4b2e-a1f0-7e5d2c8b4a63</dc:identifier>
+    <dc:title>微信读书EPUB样板书</dc:title>
+    <dc:creator id="creator">大肥鱼</dc:creator>
     <meta refines="#creator" property="role" scheme="marc:relators">aut</meta>
     <dc:language>zh-CN</dc:language>
-    <dc:publisher>ShannonChenCHN（GitHub 开源项目）</dc:publisher>
+    <dc:publisher>大肥鱼虚拟出版社</dc:publisher>
     <dc:date>2026-11-28</dc:date>
-    <dc:rights>文字与样式表 CC BY 4.0；本项目非微信读书官方项目</dc:rights>
+    <dc:rights>文字与样式表CC BY 4.0；本项目非微信读书官方项目</dc:rights>
     <dc:description>一本自己做的样书：用四章演示微信读书支持的排版要素，源码与构建脚本同仓，可一条命令重建。</dc:description>
     <dc:subject>EPUB</dc:subject>
     <dc:subject>排版</dc:subject>
@@ -26,12 +26,12 @@
     <item id="img-rule" href="images/rule-center.png" media-type="image/png"/>
     <item id="img-plate" href="images/fig-plate.png" media-type="image/png"/>
     <item id="img-grid" href="images/fig-grid.png" media-type="image/png"/>
+    <item id="img-table" href="images/fig-table.png" media-type="image/png"/>
     <item id="cover" href="cover.xhtml" media-type="application/xhtml+xml"/>
     <item id="titlepage" href="titlepage.xhtml" media-type="application/xhtml+xml"/>
     <item id="author" href="author.xhtml" media-type="application/xhtml+xml"/>
     <item id="intro" href="intro.xhtml" media-type="application/xhtml+xml"/>
     <item id="copyright" href="copyright.xhtml" media-type="application/xhtml+xml"/>
-    <item id="tocsum" href="tocsum.xhtml" media-type="application/xhtml+xml"/>
     <item id="preface" href="preface.xhtml" media-type="application/xhtml+xml"/>
     <item id="ch01" href="ch01.xhtml" media-type="application/xhtml+xml"/>
     <item id="ch01-s1" href="ch01-s1.xhtml" media-type="application/xhtml+xml"/>
@@ -46,6 +46,7 @@
     <item id="ch04" href="ch04.xhtml" media-type="application/xhtml+xml"/>
     <item id="ch04-s1" href="ch04-s1.xhtml" media-type="application/xhtml+xml"/>
     <item id="ch04-s2" href="ch04-s2.xhtml" media-type="application/xhtml+xml"/>
+    <item id="houji" href="houji.xhtml" media-type="application/xhtml+xml"/>
   </manifest>
   <spine toc="ncx">
     <itemref idref="cover"/>
@@ -53,7 +54,6 @@
     <itemref idref="author"/>
     <itemref idref="intro"/>
     <itemref idref="copyright"/>
-    <itemref idref="tocsum"/>
     <itemref idref="preface"/>
     <itemref idref="ch01"/>
     <itemref idref="ch01-s1"/>
@@ -68,5 +68,6 @@
     <itemref idref="ch04"/>
     <itemref idref="ch04-s1"/>
     <itemref idref="ch04-s2"/>
+    <itemref idref="houji"/>
   </spine>
 </package>
