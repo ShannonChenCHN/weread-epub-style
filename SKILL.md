@@ -3,14 +3,14 @@ name: weread-epub-style
 display_name: 微信读书 EPUB 排版规范
 display_name_en: WeRead EPUB Style Compliance
 description_zh: >
-  按"微信读书真机实测"结论生成或改造 EPUB 的 CSS 与结构，一次做对、不用导入后反复试。包含可直接抄的引用块配方（楷体+棕色，书城书同款字体栈）、左灰竖线引用块、活/死/灰规则表与出书自检清单，
+  按"微信读书真机实测"结论生成或改造 EPUB 的 CSS 与结构，一次做对、不用导入后反复试。包含可直接抄的引用块配方（楷体、颜色随正文，书城书同款字体栈）、左灰竖线引用块、活/死/灰规则表与出书自检清单，
   并随附一份已验证的扁平单类名 CSS 模板；另含**「注」字图片角标脚注**完整配方（点击可弹出注释框，2026-11-01 真机实测）
   及其随附的 48px 透明底 PNG 图标。
-description_en: Generate or retrofit EPUB CSS/structure that actually renders in WeChat Reading (WeRead), based on real-device test results. Ships ready-to-paste quotation-block recipes (kai font + brown, same font stack as store books), a validated flat-class CSS template, allowed/dead/gray rule tables and a pre-ship checklist.
+description_en: Generate or retrofit EPUB CSS/structure that actually renders in WeChat Reading (WeRead), based on real-device test results. Ships ready-to-paste quotation-block recipes (kai font, colour inherited from body text, same font stack as store books), a validated flat-class CSS template, allowed/dead/gray rule tables and a pre-ship checklist.
 description: >
   微信读书 App 对自制 EPUB 的排版支持规范（真机实测版）。当用户要"转 EPUB 给微信读书""按微信读书规范排版"
   "做成微信读书能正常显示的电子书""检查这份 CSS 在微信读书里能不能用"，或想要某种具体版式效果——
-  尤其"引用块像《金钱心理学》那样（楷体+棕色字体）""引文换楷体""加注释样式""目录/分页"
+  尤其"引用块像《金钱心理学》那样（楷体字体）""引文换楷体""加注释样式""目录/分页"
   "为什么我的样式导入微信读书后没生效"时使用。
   核心是一句话能落地的三条铁律：只认扁平单类名、text-indent/line-height 被 App 接管、
   硬分页只能拆 spine 文件。附 assets/weread-safe.css 模板可直接套用，
@@ -27,7 +27,7 @@ description: >
   作者实体名、书城条目匹配、同名条目定向、封面决定匹配、换封面才有推荐值、下架书还能识别吗**、
   **标题间距、讲标题间距、章标题间距、两行标题、标题行距大、标题间距宽**。
 category: 工具
-version: 1.9.2
+version: 1.9.3
 license: CC-BY-4.0
 ---
 
@@ -135,7 +135,7 @@ license: CC-BY-4.0
 
 ## 二、可直接抄的配方
 
-### 1) 引文段：楷体 + 棕色（书城书 / 第三方书同款效果）
+### 1) 引文段：楷体 + 正文色（默认黑，2026-11-28 起不再着棕色）
 
 字体栈必须**整串复制**——微信读书走「内置字体识别（白名单式）」，
 单独写「汉仪楷体S」或系统名（Kaiti SC / STKaiti / KaiTi）都会回退全局字体，只有这一整串能出楷体：
@@ -143,13 +143,16 @@ license: CC-BY-4.0
 ```css
 .quote-kai {
   font-family: "汉仪楷体S","ETrump KaiTi","方正仿宋","FZFSJW--GB1-0","PingFang SC",-apple-system,"SF UI Text","Lucida Grande",STheiti,"Microsoft YaHei",sans-serif;
-  color:brown;
 }
 ```
 
 ```html
 <p class="quote-kai">引文正文……</p>
 ```
+
+**颜色刻意不写**：不声明 `color` 时引文继承正文色——白天是黑的，夜间模式自动变浅。
+旧版配方写的 `color:brown` 已按用户要求去掉：棕色在白天是「书城书」观感，但夜间会被压暗到
+和深色底几乎分不清。要恢复棕色，加一行 `color:brown` 即可，同时接受夜间模式的代价。
 
 > 该配方取自《金钱心理学》里 `.quotation` 的写法（原书用后代选择器 `.preRenderContent .quotation`，
 > 在我们的实测里后代选择器属灰区，**生产一律降级为上面的扁平单类名**，效果一致）。
@@ -158,7 +161,7 @@ license: CC-BY-4.0
 > **现成可验证样本（推荐先看这个）**：样板书 **第二章 §二「引文的两种姿态」** 把两种姿态
 > 并排放着——独立成段的 `.quote-kai`，与带左竖线的 `.quote-kai-bq`，各配一行右对齐出处。
 > 把 `epub/weread-epub-style-sample-1.0.epub` 导入微信读书翻到那一页，屏幕上呈现的
-> 「楷体 + 棕色」就是这段 CSS 的最终效果——也就是本配方的验收标准。
+> 「楷体 + 与正文同色」就是这段 CSS 的最终效果——也就是本配方的验收标准。
 > 字体栈必须整串照抄：只写「汉仪楷体S」、或写系统楷体名（Kaiti SC / STKaiti / KaiTi），
 > 二者与基准段视觉无差别地一起回退成黑体。
 
@@ -220,13 +223,12 @@ license: CC-BY-4.0
 }
 .blockquote-kai {
   font-family: "汉仪楷体S","ETrump KaiTi","方正仿宋","FZFSJW--GB1-0","PingFang SC",-apple-system,"SF UI Text","Lucida Grande",STheiti,"Microsoft YaHei",sans-serif;
-  color:brown;
   border-left:3px solid #d0d0d0;
   padding-left:1em;
 }
 ```
 
-两种风格可叠加：**竖线 = 引用块身份，楷体+棕色 = 书城书同款观感**。
+两种风格可叠加：**竖线 = 引用块身份，楷体 = 书城书同款观感**（颜色随正文，不再写 `color:brown`）。
 
 ### 2.1) 垂直留白与居中短线（《大道》项目实战，部分待真机复核）
 
@@ -456,6 +458,11 @@ body   { background: #FDEEED; }
 居中行整体右移约两字）。样板书这一页**只放引文**，不排横线、不排署名——写过之后删了：
 一句话被三道元素（引文 / 横线 / 署名）切成三段，留白和节奏都不如单独一句干净。
 
+引文本身按**逗号断行**：一行一个分句，逗号留在行尾，用 `<br/>` 换行（2026-11-28）。
+**不要用多个 `div` 拼行**——每个 div 自带 margin，行距立刻散成三块；
+`<br/>` 只断行不加块距，三行仍是一句诗的整体。断行后引文从一行变三行，
+净增约两行高度；这一段的位置由上面 `.ep-sp` 的个数决定，断行后不必重调（样板书仍是 5 段）。
+
 要加横线与署名时，`.ep-rule` + `.ep-name` 两个可选类还在模板里，注意两点：
 
 - 横线图必须 `display:block; margin:0.8em auto 0`（行内 img 的垂直 margin 真机不生效）；
@@ -523,12 +530,12 @@ body   { background: #FDEEED; }
 | 书名页 | `titlepage.xhtml` | `.t-name` `.t-sub` `.t-author` `.t-pub` `.t-note` |
 | 作者简介 / 内容简介 | `author.xhtml` `intro.xhtml` | `h2.front-h` + 官方类 `secondTitle`（宋体标题）+ `.bio-p` |
 | 版权页（CIP 版式 + 整页底色） | `copyright.xhtml` + `cip-page.css` | `.cip-head` + `.cr-line`（每行一个 div、`margin:0`）+ `.cr-gap` + `.cr-push`（4em 留白）+ `.cpy-hr`；**无标题**，首行直接是编目行 |
-| 题记页 | `epigraph.xhtml` | `.epigraph`（`text-align:center` 兜底）+ 5 个 `.ep-sp` 空段 + 一句 `.ep-quote`（楷体/居中/1.15em）；**只有引文**，横线与署名已删（可选类 `.ep-rule` / `.ep-name` 仍在模板里） |
+| 题记页 | `epigraph.xhtml` | `.epigraph`（`text-align:center` 兜底）+ 5 个 `.ep-sp` 空段 + 一句 `.ep-quote`（楷体/居中/1.15em，**逗号后 `<br/>` 断成三行**）；**只有引文**，横线与署名已删（可选类 `.ep-rule` / `.ep-name` 仍在模板里） |
 | 章扉页（两行标题，整页同色） | `ch01.xhtml`–`ch04.xhtml` | `h1.firstTitle` + `.chap-front`（色 `#8a3b2e`）+ `.ch-num` + 4 个 `.flat` 空段下推 |
 | 节 / 小节 | 各 `chNN-sN.xhtml` | `h2.sec` + `secondTitle`（1.45em、主题色、下方同色 1px 通栏装饰线）/ `h3.sub` + `thirdTitle`（1.16em、同色，**不带序号**） |
 | 前言 / 后记 | `preface.xhtml` `houji.xhtml` | `h1.pn-title.firstTitle`（居左 + 同色装饰线）+ 末尾 `.sign`（楷体署名，后记只署名） |
 | 专栏框 | `ch01-s3.xhtml` | `.col-box`（1px 同色外框，只此一道）+ `.col-h`（同色加粗标题，无线）+ `.col-p` |
-| 引文两式 | `ch02-s2.xhtml` | `.quote-kai` / `.quote-kai-bq` + `.quote-src`（楷体、与引文同棕色**同字号**） |
+| 引文两式 | `ch02-s2.xhtml` | `.quote-kai` / `.quote-kai-bq` + `.quote-src`（楷体、颜色随正文、与引文**同字号**） |
 | 图题 / 图注 | `ch01-s2.xhtml` `ch03-s1.xhtml` | `.fig-c` + `.cap-t`（图题，楷体黑字居中）+ `.cap-s`（图注，同款再小一号） |
 | 表（整表出图） | `ch03-s1.xhtml` | `.fig-c` + `fig-table.png`（720×304，四边零留白）+ `.cap-t`（表题）+ `.cap-s`（表注，前缀只写「注：」） |
 | 弹注角标 | `ch01-s3.xhtml` `ch03-s2.xhtml` | `img.qqreader-footnote` + 注文入 `alt` |
@@ -537,7 +544,7 @@ body   { background: #FDEEED; }
 
 ## 五、使用方式示例
 
-用户说「把这本书转成 EPUB，按微信读书规范来，引文要楷体棕色那种」→
+用户说「把这本书转成 EPUB，按微信读书规范来，引文要楷体那种」→
 直接套用本 skill 的规则生成 CSS（引用 `assets/weread-safe.css`），
 并在交付前过一遍第三节清单，向用户说明"样式已按微信读书实测评级处理"。
 
@@ -546,7 +553,7 @@ body   { background: #FDEEED; }
 
 | 用户可能怎么说 | 对应配方（本文第二节） |
 | --- | --- |
-| 「引文要样板书里那种字体 / 楷体棕色」 | `.quote-kai`（整串字体栈 + `color:brown`） |
+| 「引文要样板书里那种字体 / 楷体」 | `.quote-kai`（整串字体栈；要棕色另加 `color:brown`，夜间会压暗） |
 | 「引用块要那个左灰竖线」 | `.bq`（或叠加 `.quote-kai-bq`） |
 | 「首行缩进 / 行距怎么调」 | 不写 CSS，交给 App 全局设置 |
 | 「加注字角标 / 点注弹出注释框 / 脚注」 | §2b：`<img class="qqreader-footnote" alt="注文…">` + `assets/note-badge-48.png` |

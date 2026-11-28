@@ -120,45 +120,46 @@ h4 {
   margin: 1em 0;
 }
 
-/* ---- 引文段：楷体 + 棕色（书城书 / 第三方书同款观感）--------------------- */
+/* ---- 引文段：楷体 + 正文色（2026-11-28 按要求去掉棕色，改回黑）---------- */
 /* 字体栈必须整串复制：微信读书走内置字体识别（白名单式），
-   单写「汉仪楷体S」或系统名（Kaiti SC / STKaiti / KaiTi）都会回退全局字体。 */
+   单写「汉仪楷体S」或系统名（Kaiti SC / STKaiti / KaiTi）都会回退全局字体。
+
+   颜色**特意不写死**：这里删掉 color 让引文继承正文色，效果就是白天纯黑、
+   夜间自动跟随 App 变成浅色。若写成 color:#000，白天看着是黑的，一开夜间模式
+   就是黑底黑字——「看起来好了、换个主题就瞎」是最难查的一类回退。 */
 
 .quote-kai {
   font-family: "汉仪楷体S", "ETrump KaiTi", "方正仿宋", "FZFSJW--GB1-0",
                "PingFang SC", -apple-system, "SF UI Text", "Lucida Grande",
                STheiti, "Microsoft YaHei", sans-serif;
-  color: brown;
 }
 
 .quote-kai-right {
   font-family: "汉仪楷体S", "ETrump KaiTi", "方正仿宋", "FZFSJW--GB1-0",
                "PingFang SC", -apple-system, "SF UI Text", "Lucida Grande",
                STheiti, "Microsoft YaHei", sans-serif;
-  color: brown;
   text-align: right;
 }
 
-/* 竖线 + 楷体 + 棕色，三者叠加（最常用的"书城书引文"观感） */
+/* 竖线 + 楷体叠加（原来的"书城书引文"观感只留结构，颜色随正文） */
 .quote-kai-bq {
   font-family: "汉仪楷体S", "ETrump KaiTi", "方正仿宋", "FZFSJW--GB1-0",
                "PingFang SC", -apple-system, "SF UI Text", "Lucida Grande",
                STheiti, "Microsoft YaHei", sans-serif;
-  color: brown;
   border-left: 3px solid #d0d0d0;
   padding-left: 1em;
   margin: 1em 0;
 }
 
-/* 引文出处（书名 / 页码 / 说话人）：楷体 + 与引文同一个棕色，右对齐。
+/* 引文出处（书名 / 页码 / 说话人）：楷体 + 与引文同一颜色，右对齐。
    出处与引文同色同字体同字号，读者才会把它读成引文的一部分，而不是一条注释；
    一旦缩到 0.85em，它立刻变回「脚注」，这是真机上反复确认过的观感差。
+   引文改成正文色之后，出处必须跟着一起改——只改一处，出处就又变回棕色注解。
    用 div 承载：用 p 会被 App 的首行缩进顶偏，右对齐看得出空隙。 */
 .quote-src {
   font-family: "汉仪楷体S", "ETrump KaiTi", "方正仿宋", "FZFSJW--GB1-0",
                "PingFang SC", -apple-system, "SF UI Text", "Lucida Grande",
                STheiti, "Microsoft YaHei", sans-serif;
-  color: brown;
   text-align: right;
   margin: 0.2em 0 1em;
 }

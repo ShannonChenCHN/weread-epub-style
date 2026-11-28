@@ -51,7 +51,7 @@ This repo documents, with **real-device testing**, which EPUB/CSS features actua
 
 ## 怎么用
 
-**作为 AI skill**：把整个目录放进支持 `SKILL.md` 的 agent 的 skills 目录（WorkBuddy 为 `~/.workbuddy/skills/`），之后说「按微信读书规范转 EPUB」「引文要楷体棕色」之类的需求即会自动触发。`SKILL.md` 是唯一入口；规则表在 §一–§三，配方在 §二，出书自检清单在 §三末。
+**作为 AI skill**：把整个目录放进支持 `SKILL.md` 的 agent 的 skills 目录（WorkBuddy 为 `~/.workbuddy/skills/`），之后说「按微信读书规范转 EPUB」「引文要楷体」之类的需求即会自动触发。`SKILL.md` 是唯一入口；规则表在 §一–§三，配方在 §二，出书自检清单在 §三末。
 
 **作为人工规则手册**：直接读 `SKILL.md`；要生成 CSS 就从 `assets/weread-safe.css` 抄起，别从零写。
 
@@ -69,7 +69,7 @@ python3 epub/build_sample.py --check      # 只校验，不出包
 1. 下载 `epub/weread-epub-style-sample-1.0.epub`（或在 Release 里取附件）。
 2. 导入微信读书：App 底部「书架」→ 右上角「+」→「从本地导入」；网页版 weread.qq.com 也有「导入书籍」。
 3. 逐页对照 `SKILL.md` 的预期结果，最快的五处是：
-   - **第二章 §二「引文的两种姿态」** —— 楷体 + 棕色，左灰竖线的两种变体，出处与引文同色；
+   - **第二章 §二「引文的两种姿态」** —— 楷体（颜色随正文），左灰竖线的两种变体，出处与引文同色同字号；
    - **第三章 §二「一条线的三种死法」** —— 通栏线与短分隔线并排，前者是标签、后者是图片，都是 1px；
    - **第三章 §一「重排的代价」** —— 一张画成图片的表，四边无留白，表题在上、表注在下，楷体黑字居中；
    - **第一章 §三「清样上的红笔」** —— 行内「注」字角标，点一下是否弹出注文；末尾的专栏框只看那一道外框；
