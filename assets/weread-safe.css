@@ -1,5 +1,5 @@
 /* ============================================================================
- * weread-safe.css —— 微信读书「真机实测」可用样式模板（v1.1）
+ * weread-safe.css —— 微信读书「真机实测」可用样式模板（v1.2）
  * ----------------------------------------------------------------------------
  * 用法：直接放进 EPUB 的 style.css，或按需裁剪后使用。
  * 规则来源：早期 17 章 / 78 探针样张书逐屏实测，现由仓库内《微信读书 EPUB 样板书》
@@ -81,13 +81,26 @@ h4 {
 }
 
 /* ---- 节 / 小节（h2 配 .sec，h3 配 .sub）-------------------------------- */
+/* 节标题对齐《大道》.grouphead：居左、主题色、下方一条同色通栏装饰线。
+   装饰线用 border-bottom 而不是伪元素 / hr —— 伪元素真机不认，hr 的左右
+   边距会被 App 处理成不对称。节标题与正文同页，所以顶部留白取 0。 */
 
 .sec {
-  margin: 1.2em 0 0.6em;
+  font-size: 1.45em;
+  text-align: left;
+  letter-spacing: 0.08em;
+  color: #8a3b2e;
+  border-bottom: 1px solid #8a3b2e;
+  padding-bottom: 0.3em;
+  margin: 0 0 1em;
 }
 
+/* 小节标题：颜色与章标题同色，字号只比正文大半档，不加线（一页里两条线会打架） */
+
 .sub {
-  margin: 1em 0 0.5em;
+  font-size: 1.16em;
+  color: #8a3b2e;
+  margin: 1.7em 0 0.7em;
 }
 
 /* ---- 强调 / 居中 --------------------------------------------------------- */
@@ -148,6 +161,46 @@ h4 {
   color: brown;
   text-align: right;
   margin: 0.2em 0 1em;
+}
+
+/* ---- 题记页：对齐《大道》text/epi.xhtml --------------------------------- */
+/* 结构：一堆 .ep-sp 空段把内容推到页面中部，引文 → 短横线图 → 署名，
+   三者都居中。引文与署名用 div 承载：用 p 会被 App 的首行缩进顶偏。 */
+
+.epigraph {
+  margin-top: 10%;
+}
+
+/* 空段下推：每段正好一行，行间不留额外空隙 */
+.ep-sp {
+  font-size: 1em;
+  margin: 0 0 0.35em;
+}
+
+.ep-quote {
+  font-family: "汉仪楷体S", "ETrump KaiTi", "方正仿宋", "FZFSJW--GB1-0",
+               "PingFang SC", -apple-system, "SF UI Text", "Lucida Grande",
+               STheiti, "Microsoft YaHei", sans-serif;
+  text-align: center;
+  font-size: 1.15em;
+  letter-spacing: 0.05em;
+  margin: 4em 0 0;
+}
+
+/* 真机点：行内 img 的垂直 margin 不生效，必须 display:block + margin-top，
+   auto 负责水平居中（text-align 对行内图有效，但块级后得靠 auto）。 */
+.ep-rule {
+  display: block;
+  margin: 0.8em auto 0;
+}
+
+.ep-name {
+  font-family: "汉仪楷体S", "ETrump KaiTi", "方正仿宋", "FZFSJW--GB1-0",
+               "PingFang SC", -apple-system, "SF UI Text", "Lucida Grande",
+               STheiti, "Microsoft YaHei", sans-serif;
+  text-align: center;
+  font-weight: bold;
+  margin: 0.4em 0 0;
 }
 
 /* ---- 注释：行内小字夹注（不依赖弹注 / 锚点跳转）------------------------- */
@@ -294,6 +347,31 @@ code {
   margin: 0.2em 0;
 }
 
+/* ---- 专栏框（外框 + 标题装饰线，颜色跟章标题走）------------------------- */
+/* 只在真机上验证过的两种线：块的 border、标题的 border-bottom。
+   不用伪元素（App 不认）、不用 hr（左右边距不对称）、不用图片线（这里要通栏）。 */
+
+.col-box {
+  border: 1px solid #8a3b2e;
+  padding: 0.9em 1em 0.3em;
+  margin: 1.8em 0 1em;
+}
+
+/* 标题：与框同色，下面一条同色细线当装饰；用 div 而非 p，避开首行缩进 */
+.col-h {
+  color: #8a3b2e;
+  font-weight: bold;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid #8a3b2e;
+  padding-bottom: 0.35em;
+  margin: 0 0 0.8em;
+}
+
+/* 框内正文：仍是 p，保留 App 的首行缩进，与框外正文一致 */
+.col-p {
+  margin: 0.55em 0;
+}
+
 /* ---- 封面 / 书名页 ------------------------------------------------------ */
 
 .cover-c {
@@ -339,6 +417,18 @@ code {
 
 /* ---- 前置页 / 目录页 ---------------------------------------------------- */
 
+/* 前言 / 后记标题：对齐《大道》出版说明 .pn-title —— 居左、主题色、
+   下方一条同色通栏装饰线。官方 firstTitle 会锁住宋体与字号，这里只改
+   颜色、对齐与那条线。 */
+
+.pn-title {
+  text-align: left;
+  color: #8a3b2e;
+  border-bottom: 1px solid #8a3b2e;
+  padding-bottom: 0.18em;
+  margin: 0.6em 0 1em;
+}
+
 .front-h {
   font-size: 1.05em;
   font-weight: bold;
@@ -364,30 +454,34 @@ code {
 }
 
 /* ---- 版权页（CIP 风；内容直挂 body，不留包装层）------------------------ */
-/* 留白靠 .cr-gap 空段 + .book-name 的 margin-top。曾经两次失效都是因为
-   外面多包了一层 div——包装层一出现，App 的段落间距接管就乱了。 */
+/* 一行一个 div：div 不吃 App 的首行缩进，margin 0 让各行紧贴成一块。
+   不要复用 .flat —— 那个 0.5em 是章扉页下推空段用的，会把每一行撑开。
+   8em 大留白必须挂 1em 字号的元素（em 取元素自身字号）。不要外面再包
+   一层 div：margin 会穿透到包装层，留白位置整体漂移，此前两次失效都是它。 */
 
-.cr-h {
-  font-size: 0.95em;
+.cip-head {
   font-weight: bold;
-  margin: 0.8em 0 0.4em;
+  letter-spacing: 0.02em;
 }
 
-.cr-p {
-  font-size: 0.86em;
-  margin: 0.24em 0;
-}
-
-.cr-gap {
+.cr-line {
+  font-size: 0.9em;
   margin: 0;
 }
 
-.book-name {
-  font-size: 0.86em;
-  margin-top: 4em;
+/* 空行（内容为一个全角空格），只负责占一行 */
+.cr-gap {
+  font-size: 0.9em;
+  margin: 0;
 }
 
-/* 版权页上方那条细分隔线 */
+/* 书名行：与上面的编目信息拉开 8em，是这张版权页唯一的留白 */
+.cr-push {
+  font-size: 1em;
+  margin: 8em 0 0;
+}
+
+/* 版权页底部那条细分隔线 */
 .cpy-hr {
   border: 0;
   border-top: 1px solid #000;

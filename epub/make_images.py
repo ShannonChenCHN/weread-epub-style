@@ -114,17 +114,19 @@ def make_rule(out: Path):
 def make_fig_table(out: Path):
     """表格示例：整张表格画成图片（微信读书里复杂表格用截图，不用原生 table）。
 
-    画布控制在 760 宽：手机屏会把更宽的图整体缩小，字会跟着糊；
+    画布就是表格本身（720×304，四边零留白）：微信读书会把图整体缩放，
+    画布上多余的空白最后都变成表格外面的一圈空气，排版上没有任何用处。
     画布越窄、字号越大，缩到屏宽之后越清楚。
     """
-    w, h = 760, 500
+    w, row_h, rows = 720, 76, 4
+    h = rows * row_h
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
 
-    x0, x1 = 20, 740
-    cols = [250, 250, 240]
-    top, row_h = 90, 76
-    rows = 4
+    x0, x1 = 0, w - 1
+    bottom = h - 1
+    cols = [240, 240, 240]
+    top = 0
 
     line = (170, 160, 142, 255)
     head_bg = (238, 232, 218, 255)
@@ -136,15 +138,15 @@ def make_fig_table(out: Path):
         y = top + r * row_h
         draw.rectangle([x0, y, x1, y + row_h], fill=body_bg)
 
-    # 1px 网格
+    # 1px 网格：最右与最下两条取到画布最后一像素，否则外框会缺两条边
     for r in range(rows + 1):
-        y = top + r * row_h
+        y = min(top + r * row_h, bottom)
         draw.line([(x0, y), (x1, y)], fill=line, width=1)
+    draw.line([(x0, top), (x0, bottom)], fill=line, width=1)
     cx = x0
-    draw.line([(cx, top), (cx, top + rows * row_h)], fill=line, width=1)
     for c in cols:
-        cx += c
-        draw.line([(cx, top), (cx, top + rows * row_h)], fill=line, width=1)
+        cx = min(cx + c, x1)
+        draw.line([(cx, top), (cx, bottom)], fill=line, width=1)
 
     data = [
         ("处理方式", "三列的表格", "七列的表格"),
