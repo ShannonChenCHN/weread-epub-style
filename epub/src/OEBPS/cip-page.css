@@ -1,0 +1,14 @@
+/* 整页底色：html / body / <body class="cip-page"> 三处同写，缺一处在真机上会露白边。
+   这份文件只被版权页与四张章扉页 link，其他页不加载，所以公共模板里没有它。 */
+
+html {
+  background: #f7f2e7;
+}
+
+body {
+  background: #f7f2e7;
+}
+
+.cip-page {
+  background: #f7f2e7;
+}

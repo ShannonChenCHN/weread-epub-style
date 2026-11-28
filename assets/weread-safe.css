@@ -1,14 +1,17 @@
 /* ============================================================================
- * weread-safe.css —— 微信读书「真机实测」可用样式模板（v1.0）
+ * weread-safe.css —— 微信读书「真机实测」可用样式模板（v1.1）
  * ----------------------------------------------------------------------------
  * 用法：直接放进 EPUB 的 style.css，或按需裁剪后使用。
- * 规则来源：自造 17 章 / 78 探针样张书导入微信读书逐屏实测。
+ * 规则来源：早期 17 章 / 78 探针样张书逐屏实测，现由仓库内《微信读书 EPUB 样板书》
+ *           （4 章 / 21 个 xhtml / 源码在 epub/src）做全量回归。
  * 完整规则与证据：https://github.com/ShannonChenCHN/weread-epub-style
  *
  * 三条硬约束（改这份文件时也别破）：
  *   1. 只写「扁平单类名」——后代/伪类/伪元素/@media/内联 style 都不可靠
  *   2. 不写 text-indent、line-height —— 被 App 全局「首行缩进」「行距」接管
  *   3. 字号用 em/rem/%/pt —— px 会被压回正文大小
+ *
+ * 本文件里每条规则只用一个选择器，逗号分组（如 th, td）已拆开。
  * ========================================================================== */
 
 /* ---- 基础 ---------------------------------------------------------------- */
@@ -27,7 +30,13 @@ p {
   margin: 0.5em 0;
 }
 
+/* 整页留白用的空段（内容为一个全角空格），章扉页下推、版权页分段都用它 */
+.flat {
+  margin: 0.5em 0;
+}
+
 /* ---- 标题阶梯（h1–h4 四档，实测整条可用）-------------------------------- */
+/* 标题必须直属 body：外面套任何块级 div，两行标题的行距会放大到约 2 倍 */
 
 h1 {
   font-size: 1.5em;
@@ -52,6 +61,31 @@ h4 {
   font-size: 1em;
   font-weight: bold;
   margin: 0.9em 0 0.5em;
+}
+
+/* ---- 章扉页（两行标题：<span> 行 + <br/> + 标题行）---------------------- */
+
+.chap-front {
+  text-align: center;
+  margin: 0;
+  letter-spacing: 0.08em;
+}
+
+/* 「第一章」这类序号行，字号小一点、颜色偏棕，与书名页主色呼应 */
+.ch-num {
+  font-size: 0.85em;
+  letter-spacing: 0.12em;
+  color: #8a3b2e;
+}
+
+/* ---- 节 / 小节（h2 配 .sec，h3 配 .sub）-------------------------------- */
+
+.sec {
+  margin: 1.2em 0 0.6em;
+}
+
+.sub {
+  margin: 1em 0 0.5em;
 }
 
 /* ---- 强调 / 居中 --------------------------------------------------------- */
@@ -101,6 +135,15 @@ h4 {
   margin: 1em 0;
 }
 
+/* 引文出处（书名 / 页码 / 说话人），右对齐小字。用 div 承载，
+   用 p 会被 App 的首行缩进顶偏，右对齐看得出空隙。 */
+.quote-src {
+  font-size: 0.85em;
+  color: #777;
+  text-align: right;
+  margin: 0.2em 0 1em;
+}
+
 /* ---- 注释：行内小字夹注（不依赖弹注 / 锚点跳转）------------------------- */
 
 .fn-inline {
@@ -108,9 +151,23 @@ h4 {
   color: #777;
 }
 
+/* ---- 注字角标：点击弹出注释框 ------------------------------------------ */
+/* 注文写在 img 的 alt 里，不另起段落；图片用 assets/note-badge-48.png。 */
+
+.qqreader-footnote {
+  width: 1em;
+  margin-left: 0.1em;
+  margin-right: 0.1em;
+}
+
 /* ---- 列表（ul/ol 嵌套、悬挂缩进、中文序号全部可用）--------------------- */
 
-ul, ol {
+ul {
+  margin: 0.6em 0;
+  padding-left: 1.6em;
+}
+
+ol {
   margin: 0.6em 0;
   padding-left: 1.6em;
 }
@@ -138,14 +195,16 @@ caption {
   margin-bottom: 0.4em;
 }
 
-th, td {
+th {
   border: 1px solid #999;
   padding: 0.3em 0.5em;
-}
-
-th {
   font-weight: bold;
   background: #f2f2f2;
+}
+
+td {
+  border: 1px solid #999;
+  padding: 0.3em 0.5em;
 }
 
 /* ---- 代码 --------------------------------------------------------------- */
@@ -168,19 +227,151 @@ code {
   padding: 0 0.2em;
 }
 
-/* ---- 图片 --------------------------------------------------------------- */
+/* ---- 图片与图注 --------------------------------------------------------- */
 /* 注意：CSS 里的定宽 / 限宽 / 定高（60%、200px 等）在微信读书里不生效，
-   尺寸请在出图阶段就定死成像素；需要居中的，直接把居中画进图片像素。 */
+   尺寸请在出图阶段就定死成像素。
+   图注不用 figure / figcaption：App 不认它们的块级布局，img 按行内靠左排，
+   图注会挤到图右侧。正解是下面这套「块级 div + 扁平类名」。 */
 
-figure {
-  margin: 1em 0;
+.fig-c {
   text-align: center;
+  margin: 1.2em 0 0.4em;
 }
 
-figcaption {
+.cap-t {
   font-size: 0.85em;
+  color: #333;
+  text-align: center;
+  margin: 0.2em 0;
+}
+
+/* 资料来源 / 图片来源，比图注再小一号、更浅 */
+.cap-s {
+  font-size: 0.8em;
+  color: #777;
+  text-align: center;
+  margin: 0.2em 0 1em;
+}
+
+/* 短居中的分隔线：容器居中 + 放进一张画好线的透明 PNG。
+   不要用 hr 加百分比边距，也不要连打一串「——」，两者实测都有断缝或无效。 */
+.rule-c {
+  text-align: center;
+  margin: 1.4em 0;
+}
+
+/* ---- 落款（右对齐署名，用 div 承载）------------------------------------ */
+
+.sign {
+  text-align: right;
+  margin: 1.6em 0 0.2em;
+}
+
+.sign-date {
+  text-align: right;
+  font-size: 0.9em;
   color: #666;
-  margin-top: 0.4em;
+  margin: 0.2em 0;
+}
+
+/* ---- 封面 / 书名页 ------------------------------------------------------ */
+
+.cover-c {
+  text-align: center;
+  margin: 0;
+}
+
+.t-name {
+  font-size: 1.8em;
+  font-weight: bold;
+  letter-spacing: 0.12em;
+  text-align: center;
+  margin: 3em 0 0.6em;
+}
+
+.t-sub {
+  font-size: 0.95em;
+  color: #555;
+  text-align: center;
+  margin: 0.4em 0 2.4em;
+}
+
+.t-author {
+  font-size: 1em;
+  text-align: center;
+  margin: 0.4em 0;
+}
+
+.t-pub {
+  font-size: 0.9em;
+  color: #666;
+  text-align: center;
+  margin: 4em 0 0;
+}
+
+/* 书名页末行的免责小字（书名含第三方产品名时必备） */
+.t-note {
+  font-size: 0.78em;
+  color: #8a8a8a;
+  text-align: center;
+  margin: 0.6em 0 0;
+}
+
+/* ---- 前置页 / 目录页 ---------------------------------------------------- */
+
+.front-h {
+  font-size: 1.05em;
+  font-weight: bold;
+  text-align: center;
+  margin: 1em 0 1.2em;
+}
+
+.bio-p {
+  margin: 0.6em 0;
+}
+
+.toc-t {
+  font-size: 1.05em;
+  font-weight: bold;
+  text-align: center;
+  margin: 1em 0 1.4em;
+}
+
+/* 书内目录条目：纯文字、不带动链接（跨文件跳转在 App 里行为不稳定） */
+.toc-item {
+  font-size: 0.92em;
+  margin: 0.5em 0;
+}
+
+/* ---- 版权页（CIP 风；内容直挂 body，不留包装层）------------------------ */
+/* 留白靠 .cr-gap 空段 + .book-name 的 margin-top。曾经两次失效都是因为
+   外面多包了一层 div——包装层一出现，App 的段落间距接管就乱了。 */
+
+.cr-h {
+  font-size: 0.95em;
+  font-weight: bold;
+  margin: 0.8em 0 0.4em;
+}
+
+.cr-p {
+  font-size: 0.86em;
+  margin: 0.24em 0;
+}
+
+.cr-gap {
+  margin: 0;
+}
+
+.book-name {
+  font-size: 0.86em;
+  margin-top: 4em;
+}
+
+/* 版权页上方那条细分隔线 */
+.cpy-hr {
+  border: 0;
+  border-top: 1px solid #000;
+  margin: 1.2em 0;
 }
 
 /* ---- 分割线 / 上下标 ---------------------------------------------------- */
@@ -191,11 +382,16 @@ hr {
   margin: 1.2em 0;
 }
 
-hr.dashed {
+/* 虚线通栏线。只用于通栏；短居中线一律用 .rule-c 的图片线 */
+.hr-dashed {
   border-top-style: dashed;
 }
 
-sup, sub {
+sup {
+  font-size: 0.75em;
+}
+
+sub {
   font-size: 0.75em;
 }
 
