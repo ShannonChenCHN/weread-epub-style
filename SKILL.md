@@ -27,7 +27,7 @@ description: >
   作者实体名、书城条目匹配、同名条目定向、封面决定匹配、换封面才有推荐值、下架书还能识别吗**、
   **标题间距、讲标题间距、章标题间距、两行标题、标题行距大、标题间距宽**。
 category: 工具
-version: 1.9.0
+version: 1.9.1
 license: CC-BY-4.0
 ---
 
@@ -238,6 +238,8 @@ license: CC-BY-4.0
   - **`margin-top` 大间距：挂 p 或挂 div 都生效**（P05/P07 均渲染出 5em 间距块），且与空段行数
     **叠加**（P06/P08 = 6 行 + 一块 margin 间距）。想要"明显的大留白"（如《大道》版权页 8em），
     **margin-top 是主要杠杆**，空段只是微调行数。
+    但也要克制：样板书版权页一度是「6 空行 + 8em」≈17em，占掉小半屏，读起来像空白页里夹了几行字；
+    收到「3 空行 + 4em」≈8.6em 之后，书名仍然独立成块，整页却能一眼看完。
   - **✅ 前导空段也正常渲染（P09–P11 探针实证）**：章节文件最开头的连续空段（p×20 / div×20 / p×6）
     真机全部原样保留——历史上"32 个前导空段推不动献词"的失败另有原因，不是被裁。
   - **⚠️ 留白量会被元素字号稀释（2026-11-03 实书复刻对照 R01/R02 vs P06/P08 实证）**：
@@ -441,20 +443,26 @@ body   { background: #FDEEED; }
 - **每行一个 `div.cr-line { font-size: 0.9em; margin: 0 }`**：`div` 不吃 App 的首行缩进，
   `margin: 0` 让各行紧贴成一块。**别图省事复用 `.flat`**——它是章扉页下推空段用的
   0.5em 间距，会把 CIP 的每一行都撑开。
-- 书名行前面拉 8em：`.cr-push { font-size: 1em; margin: 8em 0 0 }`。em 的基数是
-  **元素自身字号**，挂在 0.9em 的行上，8em 只剩 7.2em，留白位置会漂。
+- 书名行前面拉 **4em**：`.cr-push { font-size: 1em; margin: 4em 0 0 }`（配 3 个空行，合计约 8.6em）。
+  em 的基数是**元素自身字号**，挂在 0.9em 的行上，4em 只剩 3.6em，留白位置会漂。
+  8em 是《大道》那种大开本的档位，小开本照搬会把整页压成两半。
 - 字段靠**全角空格**对齐（`著　　者：`、`开　　本：787mm×1092mm　1/16`）；
   半角空格既对不齐，还会被「盘古之白」检查拦下。
-- **不要在外面再包一层 div**：margin 会穿透到包装层，8em 留白整体上移或失效，
+- **不要在外面再包一层 div**：margin 会穿透到包装层，留白整体上移或失效，
   这类「留白突然不对」的返工已发生过两次。底色靠 `html`/`body`/`body.class` 三处，与外壳无关。
 
 **题记页**：`.epigraph` 里先放 N 个 `.ep-sp` 空段把内容压到页面中部，再依次是
 `.ep-quote`（楷体、居中、1.15em）、`img.ep-rule`、`.ep-name`（楷体、加粗、居中）。
 引文与署名用 **`div` 而非 `p`**（`p` 会被首行缩进顶偏，居中行整体右移约两字）；
 横线图必须 `display:block; margin:0.8em auto 0`——行内 img 的垂直 margin 真机不生效。
+**但 `margin:auto` 是唯一的居中路径，不能只靠它**：阅读器一旦不认 img 的 `display:block`
+（把它当行内元素），`auto` 立刻失效，横线就落到左边，而且看起来完全像「忘了居中」。
+所以父级 `.epigraph` 必须同时写 `text-align:center`——块级时靠 `auto`、行内时靠继承，两条路都在。
 
-**专栏框**：外框 `border: 1px` + 标题 `border-bottom: 1px`，两者与章标题同色。
-框内正文仍用 `p`，保留 App 的首行缩进，与外框外保持一致；标题用 `div`，避开缩进。
+**专栏框**：只画一道外框 `border: 1px`，颜色与章标题同色；**标题不再压第二条线**——
+外框本身已经是一道同色线，标题下再画一条，框里就有两条平行线互相抢，读起来像表格。
+标题只靠同色 + 加粗区分层级。框内正文仍用 `p`，保留 App 的首行缩进，与外框外保持一致；
+标题用 `div`，避开缩进。
 
 ## 三、出书前自检清单
 
@@ -479,6 +487,7 @@ body   { background: #FDEEED; }
 - [ ] 表格保留原生 HTML
 - [ ] 全稿无 `flex` / `transform` / `text-shadow` / `small-caps` / 扩展 B 区生僻字
 - [ ] 版权页每行是 `div.cr-line{margin:0}`，字段用**全角空格**对齐，且**没有**外套包装 div
+- [ ] 题记/献词的横线图：父级写了 `text-align:center`（`margin:auto` 在阅读器里可能失效）
 - [ ] 短分隔线用的是**画进透明 PNG 的图片线**（`hr` + % 边距、连续 `—` 字符均已真机证伪）
 - [ ] 标点符号已对照原书**逐字核对**：全角 `／`(U+FF0F) ≠ 半角 `/`(U+002F)（CIP 著录行用半角）、
   间隔号 `·`(U+00B7) 左右间距不足时改用全宽 `・`(U+30FB)，间隔号/破折号/省略号是重灾区
@@ -509,13 +518,13 @@ body   { background: #FDEEED; }
 | 封面 | `cover.xhtml` | `.cover-c` 包一张 1000×1500 的 JPG（图上只放书名、署名、免责小字） |
 | 书名页 | `titlepage.xhtml` | `.t-name` `.t-sub` `.t-author` `.t-pub` `.t-note` |
 | 作者简介 / 内容简介 | `author.xhtml` `intro.xhtml` | `h2.front-h` + 官方类 `secondTitle`（宋体标题）+ `.bio-p` |
-| 版权页（CIP 版式 + 整页底色） | `copyright.xhtml` + `cip-page.css` | `.cip-head` + `.cr-line`（每行一个 div、`margin:0`）+ `.cr-gap` + `.cr-push`（8em 留白）+ `.cpy-hr`；**无标题**，首行直接是编目行 |
-| 题记页 | `epigraph.xhtml` | `.epigraph` + 9 个 `.ep-sp` 空段 + `.ep-quote`（楷体/居中/1.15em）+ `img.ep-rule` + `.ep-name` |
+| 版权页（CIP 版式 + 整页底色） | `copyright.xhtml` + `cip-page.css` | `.cip-head` + `.cr-line`（每行一个 div、`margin:0`）+ `.cr-gap` + `.cr-push`（4em 留白）+ `.cpy-hr`；**无标题**，首行直接是编目行 |
+| 题记页 | `epigraph.xhtml` | `.epigraph`（`text-align:center` 兜底）+ 9 个 `.ep-sp` 空段 + `.ep-quote`（楷体/居中/1.15em）+ `img.ep-rule`（`display:block` + `margin:auto`）+ `.ep-name` |
 | 章扉页（两行标题，整页同色） | `ch01.xhtml`–`ch04.xhtml` | `h1.firstTitle` + `.chap-front`（色 `#8a3b2e`）+ `.ch-num` + 4 个 `.flat` 空段下推 |
 | 节 / 小节 | 各 `chNN-sN.xhtml` | `h2.sec` + `secondTitle`（1.45em、主题色、下方同色 1px 通栏装饰线）/ `h3.sub` + `thirdTitle`（1.16em、同色，**不带序号**） |
 | 前言 / 后记 | `preface.xhtml` `houji.xhtml` | `h1.pn-title.firstTitle`（居左 + 同色装饰线）+ 末尾 `.sign`（楷体署名，后记只署名） |
-| 专栏框 | `ch01-s3.xhtml` | `.col-box`（1px 同色外框）+ `.col-h`（标题，`border-bottom` 当装饰线）+ `.col-p` |
-| 引文两式 | `ch02-s2.xhtml` | `.quote-kai` / `.quote-kai-bq` + `.quote-src`（楷体、与引文同棕色） |
+| 专栏框 | `ch01-s3.xhtml` | `.col-box`（1px 同色外框，只此一道）+ `.col-h`（同色加粗标题，无线）+ `.col-p` |
+| 引文两式 | `ch02-s2.xhtml` | `.quote-kai` / `.quote-kai-bq` + `.quote-src`（楷体、与引文同棕色**同字号**） |
 | 图题 / 图注 | `ch01-s2.xhtml` `ch03-s1.xhtml` | `.fig-c` + `.cap-t`（图题，楷体黑字居中）+ `.cap-s`（图注，同款再小一号） |
 | 表（整表出图） | `ch03-s1.xhtml` | `.fig-c` + `fig-table.png`（720×304，四边零留白）+ `.cap-t`（表题）+ `.cap-s`（表注，前缀只写「注：」） |
 | 弹注角标 | `ch01-s3.xhtml` `ch03-s2.xhtml` | `img.qqreader-footnote` + 注文入 `alt` |
