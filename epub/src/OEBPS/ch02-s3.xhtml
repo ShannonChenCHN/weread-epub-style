@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="zh-CN" lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<title>三、公式、变量与式题</title>
+<link rel="stylesheet" type="text/css" href="style.css"/>
+</head>
+<body>
+<h2 class="sec secondTitle" id="ch02-s3">三、公式、变量与式题</h2>
+<p>经济学书里躲不开公式。屏幕上排公式只有两条路：画成图，或者写成字。选哪条不看长短，看它有没有叠层结构——分式、根号、求和号都属于这一类。没有叠层的写成文字，一旦要画分数线，就得出图。</p>
+<h3 class="sub thirdTitle">有分式的，出图</h3>
+<p>原因很直接：CSS里没有分数线。想把分子压在分母上面，只能靠绝对定位或负边距叠层，而这两样在真机上都不稳；读者把字号调大一档，叠层立刻错位。出图是一劳永逸的做法——尺寸在出图时定死，屏幕上只剩等比缩放一件事。</p>
+<div class="fig-c"><img src="images/fig-formula.png" alt="式2.1 支出乘数"/></div>
+<div class="cap-t">式2.1　支出乘数</div>
+<div class="cap-s">注：c为边际消费倾向，取值在0与1之间。</div>
+<p>出图有三条讲究。第一，画布要比版心宽一倍：七百二十像素的画布缩到手机上约三百六十，正好两倍密度，笔画才不发虚。第二，底色透明、字色取正文墨色，否则换到深色主题上会留出一块灰底。第三，公式本身画在画布中央，两侧留透明空——居中交给图片自己的留白，别指望容器去对齐。</p>
+<p>图出来之后，它和插图一样排：居中的容器，接着一行式题，再一行注。式题沿用图题那套楷体黑字，注小一号。公式不必逐章编号，编到式2.1就够——编号是为了被正文引用，不是为了好看。</p>
+<h3 class="sub thirdTitle">变量名一律斜体</h3>
+<p>数学排版有一条行规：变量斜体，函数名、单位、数字一律正体。这不是审美，是区分——sin、ln、kg、2026都站直，只有被赋值的量才倾斜：斜体的<span class="var">d</span>是微分符号，正体的d是词首字母。西文书里守了两百年，中文书里常被忽略，于是同一页里「产量<span class="var">Y</span>」和「产量<span class="var">y</span>」并存，读者得靠上下文猜哪个才是变量。</p>
+<p>行内变量只有一层写法：套一个扁平类名，字体样式交给它。<span class="var">Y</span>是产出，<span class="var">C</span>是消费，<span class="var">I</span>是投资，<span class="var">G</span>是政府购买——四者相加再减去进口，就是最常见的那条国民收入恒等式。</p>
+<p>带上下标的，上下标跟着一起斜体，写法是在元素里再套一次：<span class="var">Y</span><sub><span class="var">t</span></sub>表示第t期产出，<span class="var">K</span><sub><span class="var">t</span>+1</sub>表示下一期资本，<span class="var">P</span><sup><span class="var">e</span></sup>表示预期价格。上下标字号由模板统一压到0.75em，再叠一个类名只会把它压得更小。</p>
+<p>还有一种记号长在头顶上：均值、潜在值用上横线，增长率、均衡值用上波浪线。这两样在经济学教材里出现得极密，CSS里却都没有对应的属性——上划线的text-decoration能画出一条线，但它按行盒定位，比字母宽出一截、和字母之间还隔着一道缝，放在紧贴字母的上下标旁边就像两条互不相干的横线。可靠的办法是组合字符：在字母后面直接接一个组合长音符或组合波浪号，让字体自己把记号叠上去。</p>
+<p>例如潜在产出<span class="var">Y&#x0304;</span>、均衡产出<span class="var">Y&#x0303;</span>、平均消费倾向<span class="var">C&#x0304;</span>，三者的差别全在头顶那一笔。前提是变量得落在衬线字体里：黑体的拉丁字形没有给记号留位置，组合字符会被甩到字母右上角。这也是变量统一用衬线体的第三个理由。字体换了、设备换了，贴合程度仍可能有半个字宽的出入，用之前先在真机上瞄一眼；实在贴不住，就退回出图——慢一点，但不会错。</p>
+<p>两点容易翻车。一是汉字不要斜体：中文没有真正的斜体字形，阅读器只能把笔画整体拉歪，看着像印刷重影。二是变量后紧跟汉字时不加空格——本书全线去掉了中西文之间的空格，变量与汉字直接相接反而更紧，断行时也不会断开。</p>
+<h3 class="sub thirdTitle">没有叠层的，写成文字</h3>
+<p>像下面这三行，既没有分数线也没有根号，出图纯属浪费：图片在深色主题下会显得突兀，字号也不跟读者的设置走。写成文字，一行一类名，居中排，既清楚又轻。</p>
+<div class="fml-t"><span class="fml-l">总需求</span>　<span class="var">AD</span><span class="fml-op">=</span><span class="var">C</span><span class="fml-op">+</span><span class="var">I</span><span class="fml-op">+</span><span class="var">G</span><span class="fml-op">+</span><span class="var">NX</span></div>
+<div class="fml-t"><span class="fml-l">均衡条件</span>　<span class="var">Y</span><span class="fml-op">=</span><span class="var">C</span><span class="fml-op">+</span><span class="var">I</span><span class="fml-op">+</span><span class="var">G</span></div>
+<div class="fml-t"><span class="fml-l">消费函数</span>　<span class="var">C</span><span class="fml-op">=</span><span class="var">a</span><span class="fml-op">+</span><span class="var">b</span><span class="var">Y</span></div>
+<p>三条规矩都在这三行里。中文标签用楷体，和引文同一个字体，读者一眼分得清哪部分是说明、哪部分是公式；英文变量斜体；运算符两侧各留一段空隙——等号、加号、减号都要，不留会挤成一串，读者得停下来辨认。空隙是用类名的左右外边距给的，不是打空格：斜体字母向右探出，会把空格吃掉一半，结果一边挤一边松。中文标签与公式之间用一个全角空格隔开，半角空格会被当成中西文之间的空格，全书检查会直接拦下来。</p>
+<p>三行以上就该考虑编号。文字公式没有式题可挂，做法是在行末补一个右对齐的编号，或者干脆改成一张图——图能挂式题，文字不能。这就是取舍：文字公式改起来快，图的编号与引用更规矩。</p>
+</body>
+</html>

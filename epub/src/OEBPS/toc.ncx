@@ -55,32 +55,36 @@
         <navLabel><text>二、引文的两种姿态</text></navLabel>
         <content src="ch02-s2.xhtml"/>
       </navPoint>
+      <navPoint id="np-ch02s3" playOrder="13">
+        <navLabel><text>三、公式、变量与式题</text></navLabel>
+        <content src="ch02-s3.xhtml"/>
+      </navPoint>
     </navPoint>
-    <navPoint id="np12" playOrder="13">
+    <navPoint id="np12" playOrder="14">
       <navLabel><text>第三章　屏幕上的纸</text></navLabel>
       <content src="ch03.xhtml"/>
-      <navPoint id="np13" playOrder="14">
+      <navPoint id="np13" playOrder="15">
         <navLabel><text>一、重排意味着放弃控制</text></navLabel>
         <content src="ch03-s1.xhtml"/>
       </navPoint>
-      <navPoint id="np14" playOrder="15">
+      <navPoint id="np14" playOrder="16">
         <navLabel><text>二、一条线的三种死法</text></navLabel>
         <content src="ch03-s2.xhtml"/>
       </navPoint>
     </navPoint>
-    <navPoint id="np15" playOrder="16">
+    <navPoint id="np15" playOrder="17">
       <navLabel><text>第四章　把书交出去</text></navLabel>
       <content src="ch04.xhtml"/>
-      <navPoint id="np16" playOrder="17">
+      <navPoint id="np16" playOrder="18">
         <navLabel><text>一、打包的顺序</text></navLabel>
         <content src="ch04-s1.xhtml"/>
       </navPoint>
-      <navPoint id="np17" playOrder="18">
+      <navPoint id="np17" playOrder="19">
         <navLabel><text>二、尾声：给下一位排字的人</text></navLabel>
         <content src="ch04-s2.xhtml"/>
       </navPoint>
     </navPoint>
-    <navPoint id="np18" playOrder="19">
+    <navPoint id="np18" playOrder="20">
       <navLabel><text>后记</text></navLabel>
       <content src="houji.xhtml"/>
     </navPoint>

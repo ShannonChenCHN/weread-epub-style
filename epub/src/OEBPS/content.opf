@@ -27,6 +27,7 @@
     <item id="img-plate" href="images/fig-plate.png" media-type="image/png"/>
     <item id="img-grid" href="images/fig-grid.png" media-type="image/png"/>
     <item id="img-table" href="images/fig-table.png" media-type="image/png"/>
+    <item id="img-formula" href="images/fig-formula.png" media-type="image/png"/>
     <item id="cover" href="cover.xhtml" media-type="application/xhtml+xml"/>
     <item id="titlepage" href="titlepage.xhtml" media-type="application/xhtml+xml"/>
     <item id="author" href="author.xhtml" media-type="application/xhtml+xml"/>
@@ -41,6 +42,7 @@
     <item id="ch02" href="ch02.xhtml" media-type="application/xhtml+xml"/>
     <item id="ch02-s1" href="ch02-s1.xhtml" media-type="application/xhtml+xml"/>
     <item id="ch02-s2" href="ch02-s2.xhtml" media-type="application/xhtml+xml"/>
+    <item id="ch02-s3" href="ch02-s3.xhtml" media-type="application/xhtml+xml"/>
     <item id="ch03" href="ch03.xhtml" media-type="application/xhtml+xml"/>
     <item id="ch03-s1" href="ch03-s1.xhtml" media-type="application/xhtml+xml"/>
     <item id="ch03-s2" href="ch03-s2.xhtml" media-type="application/xhtml+xml"/>
@@ -64,6 +66,7 @@
     <itemref idref="ch02"/>
     <itemref idref="ch02-s1"/>
     <itemref idref="ch02-s2"/>
+    <itemref idref="ch02-s3"/>
     <itemref idref="ch03"/>
     <itemref idref="ch03-s1"/>
     <itemref idref="ch03-s2"/>

@@ -46,6 +46,11 @@ FONT_LATIN = [
     ("/System/Library/Fonts/Supplemental/Times New Roman.ttf", 0),
     ("/System/Library/Fonts/Hiragino Sans GB.ttc", 0),
 ]
+# 公式里的变量要斜体：数学排版的铁律（变量斜体、函数名与单位正体）
+FONT_LATIN_ITALIC = [
+    ("/System/Library/Fonts/Supplemental/Times New Roman Italic.ttf", 0),
+    ("/System/Library/Fonts/Supplemental/Times New Roman.ttf", 0),
+]
 
 
 def pick_font(candidates, size):
@@ -68,6 +73,66 @@ def fit_font(draw, text, candidates, target_width, start_size, min_size=24):
             return font
         size -= 2
     return pick_font(candidates, min_size)
+
+
+def make_formula(out: Path):
+    """整行公式出图：k = 1 /（1 − c）。
+
+    为什么只能出图：分式要画一条横线、把分子分母上下对齐，CSS 里没有这个东西，
+    真机又不支持 flex/grid，负 margin 叠层在不同字号下会错位。
+    画布 720 宽、透明底、字色取正文墨色：微信读书会把超过版心的图按比例缩，
+    720 缩到手机上约 362，正好两倍密度，笔画不发虚；公式本身只占画布中间一小块，
+    两侧的透明留白让它在版心里自然居中，不必靠容器对齐。
+    """
+    w, h, em = 720, 130, 44
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+
+    f_roman = pick_font(FONT_LATIN, em)
+    f_ital = pick_font(FONT_LATIN_ITALIC, em)
+
+    def seg_w(segs):
+        total = 0
+        for text, font in segs:
+            left, _, right, _ = draw.textbbox((0, 0), text, font=font)
+            total += right - left
+        return total
+
+    def draw_segs(x_center, y, segs, vanchor):
+        x = x_center - seg_w(segs) / 2
+        for text, font in segs:
+            draw.text((x, y), text, font=font, fill=INK, anchor="l" + vanchor)
+            left, _, right, _ = draw.textbbox((0, 0), text, font=font)
+            x += right - left
+
+    # 左半截：k = （变量斜体，等号与空格正体）
+    head = [("k", f_ital), (" = ", f_roman)]
+    # 右半截：1 /（1 − c）；减号用 U+2212，两侧留空格，c 斜体
+    num = [("1", f_roman)]
+    den = [("1 \u2212 ", f_roman), ("c", f_ital)]
+
+    bar_gap = 12
+    frac_w = max(seg_w(num), seg_w(den)) + 16
+    gap_head = 14
+
+    total = seg_w(head) + gap_head + frac_w
+    x_head = (w - total) / 2
+    y_bar = h // 2
+
+    for text, font in head:
+        draw.text((x_head, y_bar), text, font=font, fill=INK, anchor="lm")
+        left, _, right, _ = draw.textbbox((0, 0), text, font=font)
+        x_head += right - left
+
+    xf = x_head + gap_head + frac_w / 2
+    draw_segs(xf, y_bar - bar_gap, num, "s")
+    draw_segs(xf, y_bar + bar_gap, den, "a")
+    # 分数线 2px：画布是两倍密度，落到屏幕上正好 1px
+    draw.line([(xf - frac_w / 2, y_bar), (xf + frac_w / 2, y_bar)], fill=INK, width=2)
+
+    path = out / "fig-formula.png"
+    img.save(path, "PNG", optimize=True)
+    return path
 
 
 def make_cover(out: Path):
