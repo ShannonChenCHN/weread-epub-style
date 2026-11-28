@@ -1,0 +1,207 @@
+/* ============================================================================
+ * weread-safe.css —— 微信读书「真机实测」可用样式模板（v1.0）
+ * ----------------------------------------------------------------------------
+ * 用法：直接放进 EPUB 的 style.css，或按需裁剪后使用。
+ * 规则来源：自造 17 章 / 78 探针样张书导入微信读书逐屏实测。
+ * 完整规则与证据：https://github.com/ShannonChenCHN/weread-epub-style
+ *
+ * 三条硬约束（改这份文件时也别破）：
+ *   1. 只写「扁平单类名」——后代/伪类/伪元素/@media/内联 style 都不可靠
+ *   2. 不写 text-indent、line-height —— 被 App 全局「首行缩进」「行距」接管
+ *   3. 字号用 em/rem/%/pt —— px 会被压回正文大小
+ * ========================================================================== */
+
+/* ---- 基础 ---------------------------------------------------------------- */
+
+body {
+  font-size: 1em;
+  margin: 0 0.6em;
+}
+
+p {
+  margin: 0.5em 0;
+}
+
+/* 需要顶格的段落（实测：仍会被 App 全局缩进接管，此处仅供语义标记） */
+.p-flat {
+  margin: 0.5em 0;
+}
+
+/* ---- 标题阶梯（h1–h4 四档，实测整条可用）-------------------------------- */
+
+h1 {
+  font-size: 1.5em;
+  font-weight: bold;
+  margin: 1.2em 0 0.8em;
+  text-align: center;
+}
+
+h2 {
+  font-size: 1.3em;
+  font-weight: bold;
+  margin: 1.1em 0 0.7em;
+}
+
+h3 {
+  font-size: 1.15em;
+  font-weight: bold;
+  margin: 1em 0 0.6em;
+}
+
+h4 {
+  font-size: 1em;
+  font-weight: bold;
+  margin: 0.9em 0 0.5em;
+}
+
+/* ---- 强调 / 居中 --------------------------------------------------------- */
+
+.center { text-align: center; }
+.right  { text-align: right; }
+.bold   { font-weight: bold; }
+.gray   { color: #666; }
+.small  { font-size: 0.85em; }
+.wide   { letter-spacing: 0.2em; }
+
+/* ---- 引用块：左灰竖线（blockquote 原生渲染竖线，margin/padding 生效）---- */
+
+.bq {
+  border-left: 3px solid #d0d0d0;
+  padding-left: 1em;
+  margin: 1em 0;
+}
+
+/* ---- 引文段：楷体 + 棕色（书城书 / 第三方书同款观感）--------------------- */
+/* 字体栈必须整串复制：微信读书走内置字体识别（白名单式），
+   单写「汉仪楷体S」或系统名（Kaiti SC / STKaiti / KaiTi）都会回退全局字体。 */
+
+.quote-kai {
+  font-family: "汉仪楷体S", "ETrump KaiTi", "方正仿宋", "FZFSJW--GB1-0",
+               "PingFang SC", -apple-system, "SF UI Text", "Lucida Grande",
+               STheiti, "Microsoft YaHei", sans-serif;
+  color: brown;
+}
+
+.quote-kai-right {
+  font-family: "汉仪楷体S", "ETrump KaiTi", "方正仿宋", "FZFSJW--GB1-0",
+               "PingFang SC", -apple-system, "SF UI Text", "Lucida Grande",
+               STheiti, "Microsoft YaHei", sans-serif;
+  color: brown;
+  text-align: right;
+}
+
+/* 竖线 + 楷体 + 棕色，三者叠加（最常用的"书城书引文"观感） */
+.quote-kai-bq {
+  font-family: "汉仪楷体S", "ETrump KaiTi", "方正仿宋", "FZFSJW--GB1-0",
+               "PingFang SC", -apple-system, "SF UI Text", "Lucida Grande",
+               STheiti, "Microsoft YaHei", sans-serif;
+  color: brown;
+  border-left: 3px solid #d0d0d0;
+  padding-left: 1em;
+  margin: 1em 0;
+}
+
+/* ---- 注释：行内小字夹注（不依赖弹注 / 锚点跳转）------------------------- */
+
+.fn-inline {
+  font-size: 0.8em;
+  color: #777;
+}
+
+/* ---- 列表（ul/ol 嵌套、悬挂缩进、中文序号全部可用）--------------------- */
+
+ul, ol {
+  margin: 0.6em 0;
+  padding-left: 1.6em;
+}
+
+li {
+  margin: 0.3em 0;
+}
+
+.list-plain {
+  list-style: none;
+  padding-left: 0.6em;
+}
+
+/* ---- 表格（原生 HTML 生产可用，不必转图片）----------------------------- */
+
+table {
+  border-collapse: collapse;
+  margin: 1em 0;
+  font-size: 0.85em;
+}
+
+caption {
+  font-size: 0.9em;
+  font-weight: bold;
+  margin-bottom: 0.4em;
+}
+
+th, td {
+  border: 1px solid #999;
+  padding: 0.3em 0.5em;
+}
+
+th {
+  font-weight: bold;
+  background: #f2f2f2;
+}
+
+/* ---- 代码 --------------------------------------------------------------- */
+
+pre {
+  font-family: Menlo, Consolas, monospace;
+  font-size: 0.85em;
+  background: #f6f6f6;
+  border: 1px solid #ddd;
+  padding: 0.6em;
+  margin: 0.8em 0;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+code {
+  font-family: Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  background: #f2f2f2;
+  padding: 0 0.2em;
+}
+
+/* ---- 图片 --------------------------------------------------------------- */
+/* 注意：CSS 里的定宽 / 限宽 / 定高（60%、200px 等）在微信读书里不生效，
+   尺寸请在出图阶段就定死成像素；需要居中的，直接把居中画进图片像素。 */
+
+figure {
+  margin: 1em 0;
+  text-align: center;
+}
+
+figcaption {
+  font-size: 0.85em;
+  color: #666;
+  margin-top: 0.4em;
+}
+
+/* ---- 分割线 / 上下标 ---------------------------------------------------- */
+
+hr {
+  border: none;
+  border-top: 1px solid #ccc;
+  margin: 1.2em 0;
+}
+
+hr.dashed {
+  border-top-style: dashed;
+}
+
+sup, sub {
+  font-size: 0.75em;
+}
+
+/* ---- 链接（可渲染可点，但章内锚点跳转无效，别做正文内跳转）------------- */
+
+a {
+  color: #2a5db0;
+  text-decoration: none;
+}
