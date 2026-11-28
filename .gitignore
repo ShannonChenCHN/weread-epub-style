@@ -3,3 +3,8 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# 预览产物（weread-epub-preview 生成）
+*.preview/
+weread-report.md
+weread-report.json

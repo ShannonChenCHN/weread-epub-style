@@ -13,29 +13,30 @@ description: >
   尤其"引用块像《金钱心理学》那样（楷体+棕色字体）""引文换楷体""加注释样式""目录/分页"
   "为什么我的样式导入微信读书后没生效"时使用。
   核心是一句话能落地的三条铁律：只认扁平单类名、text-indent/line-height 被 App 接管、
-  硬分页只能拆 spine 文件。附 assets/weread-safe.css 模板可直接套用。
+  硬分页只能拆 spine 文件。附 assets/weread-safe.css 模板可直接套用，
+  以及一本可导入对照的**样板书**（4 章、源码与构建脚本同仓，一条命令重建）。
   脚注要「点击弹出注释框」时走 §2b 的图片角标方案（已真机验证），附 assets/note-badge-48.png 图标。
   导入书想被微信读书「识别到原书」（推荐值 / 蓝色可点作者）走 §六：`dc:title` / `dc:creator`
   与书城书名、作者名一致；书城同名条目多且不关联时换封面为目标条目详情页那张，
   详见 references/bookstore-matching.md（2026-11-10 / 11-25 真机确证）。
   触发词：微信读书排版、微信读书样式、weread 样式、epub 样式不生效、引用块楷体、引文楷体、
   楷体棕色、样式在微信读书失效、转 epub 给微信读书、自制 epub 排版、WeRead EPUB style、
-  样张书、排版样张、specimen、探针编号（如 T17.7 / T01.1）、按样张书里那段效果来、
+  样板书、排版样书、示例书、sample book、按样板书里那段效果来、照 sample 做、
   **注字角标、注释角标、脚注、注释框、弹出注释、点注看注释、qqreader-footnote、note.png**、
   **识别到原书、导入书没有推荐值、微信读书推荐值、作者不可点、蓝色作者、关联书城、dc:creator、
   作者实体名、书城条目匹配、同名条目定向、封面决定匹配、换封面才有推荐值、下架书还能识别吗**、
   **标题间距、讲标题间距、章标题间距、两行标题、标题行距大、标题间距宽**。
 category: 工具
-version: 1.6.0
+version: 1.7.0
 license: CC-BY-4.0
 ---
 
 # 微信读书 EPUB 排版规范
 
-> 结论来自真机逐屏实测（自造 17 章 / 78 探针样张书导入微信读书逐条判读）。
-> 可复现资产：样张书 `epub/weread-epub-style-specimen-1.0.epub`（随本 skill 附带），
-> 完整规则与证据见 `docs/weread-epub-style-support.md` 与机器可读版 `docs/style-support.json`
-> （两者均为 2026-10-04 基线存档；与本文件冲突时以本文件为准）。
+> 结论来自真机逐屏实测：早期用一本 17 章 / 78 探针的样张书逐条判读，现在由随附的
+> 《微信读书 EPUB 样板书》（4 章 / 21 个 xhtml）做全量回归。
+> 可复现资产：成品 `epub/weread-epub-style-sample-1.0.epub`，源码 `epub/src/`（一条命令可重建）。
+> 早期探针书未随仓库发布，其结论已全部并入本文件。
 
 **表述口径（对外给结论时照此）**：谈微信读书的样式表现，结论一律只标「真机实测」；
 **不区分 macOS / iOS**（同为 ARM、同一渲染引擎，结论通用）。未经过真机验证的，
@@ -154,11 +155,12 @@ license: CC-BY-4.0
 > 在我们的实测里后代选择器属灰区，**生产一律降级为上面的扁平单类名**，效果一致）。
 > 需要右对齐引文时另加一个类（如 `.quote-kai-right { text-align:right; }`）。
 >
-> **现成可验证样本（推荐先看这个）**：样张书 **P17「字体族」章** 里的探针 **`T17.7`**
-> 用的就是这整串字体栈 + `color:brown`。把样张书导入微信读书，用 App 内搜索定位 `T17.7`，
-> 屏幕上呈现的「楷体 + 棕色」就是这段 CSS 的最终效果——也就是本配方的验收标准。
-> 同章的 `T17.2`（单写「汉仪楷体S」）、`T17.4`（系统楷体名 Kaiti SC/STKaiti/KaiTi）、
-> `T17.6`（宋体名）是**反证**：它们与基准段视觉无差别，故字体栈必须整串照抄、不能只写一个名字。
+> **现成可验证样本（推荐先看这个）**：样板书 **第二章 §二「引文的两种姿态」** 把两种姿态
+> 并排放着——独立成段的 `.quote-kai`，与带左竖线的 `.quote-kai-bq`，各配一行右对齐出处。
+> 把 `epub/weread-epub-style-sample-1.0.epub` 导入微信读书翻到那一页，屏幕上呈现的
+> 「楷体 + 棕色」就是这段 CSS 的最终效果——也就是本配方的验收标准。
+> 字体栈必须整串照抄：只写「汉仪楷体S」、或写系统楷体名（Kaiti SC / STKaiti / KaiTi），
+> 二者与基准段视觉无差别地一起回退成黑体。
 
 ### 1b) 宋体标题：只能靠「官方类名」，任何字体栈都无效（2026-10-11 真机五轮探针实测）
 
@@ -425,7 +427,7 @@ body   { background: #FDEEED; }
 - [ ] 短分隔线用的是**画进透明 PNG 的图片线**（`hr` + % 边距、连续 `—` 字符均已真机证伪）
 - [ ] 标点符号已对照原书**逐字核对**：全角 `／`(U+FF0F) ≠ 半角 `/`(U+002F)（CIP 著录行用半角）、
   间隔号 `·`(U+00B7) 左右间距不足时改用全宽 `・`(U+30FB)，间隔号/破折号/省略号是重灾区
-- [ ] 交付前用样张书同款方式复核：把成品导入微信读书，逐屏确认（或直接引用本 skill 的规则做静态检查）
+- [ ] 交付前用样板书同款方式复核：把成品导入微信读书，逐屏确认（或直接引用本 skill 的规则做静态检查）
 
 ## 四、随附资产
 
@@ -435,12 +437,31 @@ body   { background: #FDEEED; }
   直接复制进 `OEBPS/Images/` 即可，通常不必重新绘制；需要别的尺寸（32/64px）再另行缩放。
 - `references/bookstore-matching.md`：**导入书关联书城条目的完整 SOP**（书城字段查询 URL、三轮真机证据、
   已排除项、排查清单），§六 是它的摘要版。
-- **样张书（自测 / 交付前对照用）**：`epub/weread-epub-style-specimen-1.0.epub`（随本 skill 附带）
-  —— 17 章 / 78 个探针，导入微信读书后可用 App 内搜索 `T17.7`（楷体引文）、`T01.1`（首行缩进）等编号直接跳到对应效果。
-- 参照完整规则与证据（**历史基线存档，结论以本文件为准**）：
-  - 人读版 `docs/weread-epub-style-support.md`（2026-10-04 基线，含逐项边界与证据等级）
-  - 机器可读版 `docs/style-support.json`（24 条规则：10 死 / 4 灰 / 10 活；顶部 `_deprecated` 注明 R08 / R11 已被推翻）
-  - 仓库 https://github.com/ShannonChenCHN/weread-epub-style
+- **样板书（自测 / 交付前对照用）**：`epub/weread-epub-style-sample-1.0.epub`
+  —— 4 章 / 21 个 xhtml / 约 1.2 万字，含书名页、作者简介、内容简介、版权页、目录、前言、
+  章扉页、节、小节、引文两式、图注、弹注、通栏线与短分隔线、落款。
+- **样板书源码**：`epub/src/`（mimetype + META-INF + OEBPS，纯文本，可直接对比写法）、
+  `epub/build_sample.py`（装配 + 断言 + 打包，标准库，无依赖）、
+  `epub/make_images.py`（一次性出图脚本，产物已入库）。
+  重建：`python3 epub/build_sample.py --sync-css`。
+- 仓库（规范、样板书、模板同一处）：https://github.com/ShannonChenCHN/weread-epub-style
+
+**样板书要素地图**（要抄哪种版式，直接看对应文件，别从零写）：
+
+| 要素 | 文件 | 用到的类 / 写法 |
+| --- | --- | --- |
+| 封面 | `cover.xhtml` | `.cover-c` 包一张 1000×1500 的 JPG |
+| 书名页 | `titlepage.xhtml` | `.t-name` `.t-sub` `.t-author` `.t-pub` `.t-note` |
+| 作者简介 / 内容简介 | `author.xhtml` `intro.xhtml` | `.front-h`（居中标题）+ `.bio-p` |
+| 版权页（CIP 风 + 整页底色） | `copyright.xhtml` + `cip-page.css` | `.cr-h` `.cr-p` `.cr-gap` `.book-name` `.cpy-hr` |
+| 书内目录页 | `tocsum.xhtml` | `.toc-t` `.toc-item`（纯文字，不带动链接） |
+| 章扉页（两行标题） | `ch01.xhtml`–`ch04.xhtml` | `.chap-front` + `.ch-num` + 4 个 `.flat` 空段下推 |
+| 节 / 小节 | 各 `chNN-sN.xhtml` | `h2.sec` / `h3.sub`（标题直属 body） |
+| 引文两式 | `ch02-s2.xhtml` | `.quote-kai` / `.quote-kai-bq` + `.quote-src` |
+| 图注 | `ch01-s2.xhtml` `ch03-s1.xhtml` | `.fig-c` + `.cap-t` + `.cap-s` |
+| 弹注角标 | `ch01-s3.xhtml` `ch03-s2.xhtml` | `img.qqreader-footnote` + 注文入 `alt` |
+| 通栏线 / 短分隔线 | `ch03-s2.xhtml` | 裸 `hr` / `.rule-c` + `rule-center.png` |
+| 落款 | `ch01-s3.xhtml` `ch04-s2.xhtml` | `.sign` + `.sign-date` |
 
 ## 五、使用方式示例
 
@@ -448,18 +469,19 @@ body   { background: #FDEEED; }
 直接套用本 skill 的规则生成 CSS（引用 `assets/weread-safe.css`），
 并在交付前过一遍第三节清单，向用户说明"样式已按微信读书实测评级处理"。
 
-用户若**引用样张书里的探针编号**来指定效果（例如「参考样张书 T17.7 那段，引文要那个字体」），
-同样按本 skill 执行——编号只是"验收标准"的锚点，**配方已在本文件第二节备好，不必回头去解析样张书**：
+用户若**指着样板书里的某处效果**来提要求（例如「像样板书第二章那种引文」），
+同样按本 skill 执行——样板书只是「验收标准」的锚点，**配方已在本文件第二节备好，不必回头去解析那个 EPUB**：
 
 | 用户可能怎么说 | 对应配方（本文第二节） |
 | --- | --- |
-| 「引文要 T17.7 那种字体 / 楷体棕色」 | `.quote-kai`（整串字体栈 + `color:brown`） |
+| 「引文要样板书里那种字体 / 楷体棕色」 | `.quote-kai`（整串字体栈 + `color:brown`） |
 | 「引用块要那个左灰竖线」 | `.bq`（或叠加 `.quote-kai-bq`） |
-| 「首行缩进 / 行距怎么调」（T01.1 等） | 不写 CSS，交给 App 全局设置 |
+| 「首行缩进 / 行距怎么调」 | 不写 CSS，交给 App 全局设置 |
 | 「加注字角标 / 点注弹出注释框 / 脚注」 | §2b：`<img class="qqreader-footnote" alt="注文…">` + `assets/note-badge-48.png` |
+| 「章扉页 / 版权页 / 落款怎么排」 | `assets/weread-safe.css` 里的 `.chap-front` / `.cr-*` / `.sign*` |
 
-若用户对效果存疑，提示他：把样张书导入微信读书、搜 `T17.7` 即可看到同款效果的标准呈现，
-再与本次成品的引文页对照即可确认。
+若用户对效果存疑，提示他：把样板书导入微信读书，翻到第二章 §二 看引文、第三章 §二 看两种线，
+再与本次成品对照即可确认。
 
 ## 六、导入书被微信读书「识别到原书」（元数据，2026-11-10 / 11-25 真机确证）
 

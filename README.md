@@ -4,17 +4,18 @@
 
 把「哪些排版手段在微信读书里还活着」从猜测变成可复现的事实，并以 **AI 可直接加载的 skill** 形式交付。
 
-> 结论全部来自真机逐屏实测：自造 17 章 / 78 探针样张书导入微信读书，逐条判读渲染结果，关键歧义处做像素级测量。未验证的一律标注「待真机确认」，不写成实测结论。
+> 结论全部来自真机逐屏实测：早期用一本 17 章 / 78 探针的样张书逐条判读，现在由仓库里这本 4 章的《微信读书 EPUB 样板书》做全量回归。未验证的一律标注「待真机确认」，不写成实测结论。
 
 ## English summary
 
-This repo documents, with **real-device testing**, which EPUB/CSS features actually render in **WeChat Reading (微信读书)** — a self-developed (non-WebView) engine that silently rewrites or drops a lot of standard CSS. It ships an AI-loadable skill (`SKILL.md`), ready-to-paste CSS recipes, a 17-chapter / 78-probe **specimen EPUB** you can import and verify yourself, and a machine-readable rule baseline (`docs/style-support.json`). Docs and specimen: CC BY 4.0. Not affiliated with Tencent or WeRead.
+This repo documents, with **real-device testing**, which EPUB/CSS features actually render in **WeChat Reading (微信读书)** — a self-developed (non-WebView) engine that silently rewrites or drops a lot of standard CSS. It ships an AI-loadable skill (`SKILL.md`), ready-to-paste CSS recipes, and a **4-chapter sample book** (《微信读书 EPUB 样板书》) with its **full source under `epub/src`**: rebuild it with one command, import it, and check every claim yourself. Docs, stylesheet and sample book are CC BY 4.0. Not affiliated with Tencent or WeRead.
 
 ## 这是什么 / 为什么值得信
 
-- **不是经验之谈**：每条结论都能用仓库里的样张书复现——探针带编号（`T17.7`、`T01.1`…），导入后在 App 内搜索编号即可定位到对应屏幕。
+- **不是经验之谈**：每条结论都能用仓库里的样板书复现——它把章扉页、引文、图注、弹注、分隔线、落款这些版式装进一本真书里，导入后翻到对应页即可对照。
 - **告诉你代价**：除了「能不能用」，还写明「写错了会怎样」。微信读书的多数失效是**静默失败**——不报错，直接回退黑体或吞掉间距，最容易误判成「字体授权没下」或「缓存没刷」。
-- **分级标注**：结论按证据强度区分「真机实测」「未真机验证」；`docs/` 里的历史基线会保留原貌并标注已被推翻的条目。
+- **可重建**：样板书带源码与构建脚本，一条命令从 `epub/src` 重新装出成品，构建过程自带断言（样式表必须与模板逐字节一致、不许内联样式、字数下限等）。
+- **分级标注**：结论按证据强度区分「真机实测」「组合用法未单测」。
 - **口径统一**：不区分 macOS / iOS（同为 ARM、同一渲染引擎），结论通用。
 
 ## 三条铁律（先记这三条，能避免 90% 的白工）
@@ -38,11 +39,14 @@ This repo documents, with **real-device testing**, which EPUB/CSS features actua
 │   └── note-badge-48.png       「注」字角标（48×48 透明底），点击可弹出注释框
 ├── references/
 │   └── bookstore-matching.md   导入书被识别为书城原书的完整 SOP
-├── docs/                       2026-10-04 历史基线（结论以 SKILL.md 为准）
-│   ├── weread-epub-style-support.md
-│   └── style-support.json      24 条规则：10 死 / 4 灰 / 10 活
 └── epub/
-    └── weread-epub-style-specimen-1.0.epub   17 章 / 78 探针样张书
+    ├── weread-epub-style-sample-1.0.epub   成品样板书（4 章 / 21 个 xhtml）
+    ├── build_sample.py                     装配 + 断言 + 打包（仅标准库）
+    ├── make_images.py                      一次性出图脚本（产物已入库，构建不依赖它）
+    └── src/                                样板书源码：mimetype + META-INF + OEBPS
+        └── OEBPS/  style.css（= assets/weread-safe.css 的逐字节副本）
+                    cip-page.css（只挂版权页与章扉页的整页底色）
+                    21 个 xhtml · images/（封面、注字角标、两张示意图、短分隔线）
 ```
 
 ## 怎么用
@@ -51,30 +55,46 @@ This repo documents, with **real-device testing**, which EPUB/CSS features actua
 
 **作为人工规则手册**：直接读 `SKILL.md`；要生成 CSS 就从 `assets/weread-safe.css` 抄起，别从零写。
 
-**只想要规则数据**：`docs/style-support.json` 的 `rules[]` 带 `status`（allowed / gray / dead）+ `reason` + `alternative`，可被脚本直接消费。注意它是**历史基线**，R08 / R11 已被推翻（文件内 `_deprecated` 有说明）。
+**只想要 CSS 模板**：`assets/weread-safe.css` 就是完整模板，含章扉页、版权页、图注、引文、落款等 60 条扁平类名规则；`epub/src/OEBPS/style.css` 是它在样板书里的逐字节副本（构建脚本会断言两者一致）。
 
-## 用样张书自测（3 步）
+**想重建样板书**：
 
-1. 下载 `epub/weread-epub-style-specimen-1.0.epub`（或在 Release 里取附件）。
+```bash
+python3 epub/build_sample.py --sync-css   # 同步模板后打包，自带校验
+python3 epub/build_sample.py --check      # 只校验，不出包
+```
+
+## 用样板书自测（3 步）
+
+1. 下载 `epub/weread-epub-style-sample-1.0.epub`（或在 Release 里取附件）。
 2. 导入微信读书：App 底部「书架」→ 右上角「+」→「从本地导入」；网页版 weread.qq.com 也有「导入书籍」。
-3. App 内搜索探针编号定位：`T17.7`（楷体 + 棕色引文）、`T01.1`（首行缩进被接管）等，逐条对照 `SKILL.md` 的预期结果。
+3. 逐页对照 `SKILL.md` 的预期结果，最快的三处是：
+   - **第二章 §二「引文的两种姿态」** —— 楷体 + 棕色，左灰竖线的两种变体；
+   - **第三章 §二「一条线的三种死法」** —— 通栏线与短分隔线并排，前者是标签、后者是图片；
+   - **第一章 §三「清样上的红笔」** —— 行内「注」字角标，点一下是否弹出注文。
 
-配方已经写在本仓库里，**不需要解析 EPUB 内部**——样张书只是「验收标准」的锚点。
+配方已经写在本仓库里，**不需要解析 EPUB 内部**——样板书只是「验收标准」的锚点。
+
+## 样板书里有什么
+
+4 章、约 1.2 万字、21 个 xhtml，手机端约 40 屏。按真书顺序排：封面、书名页、作者简介、内容简介、版权页（CIP 风 + 整页底色）、目录、前言、四张章扉页、十节正文（含小节、引文、图注、弹注、通栏线、短分隔线、落款）。
+
+它是**虚构设定的排版示例**：书名与作者署名为本项目所有，正文为原创文字，讲的就是这份稿子怎么变成这本书；版权页的 CIP 块只借版式，不含真实在版编目数据。
 
 ## 证据与已知局限
 
-- 19 张真机截图与样张书构建脚本**未随本仓库发布**；`docs/style-support.json` 里 `evidence_image` 的路径是历史索引，在仓库内打不开。
-- `docs/` 是 2026-10-04 基线，`SKILL.md` 已更新到 v1.6.0（2026-11-25）。冲突时以 `SKILL.md` 为准，已知差异见 `_deprecated.overridden_rules`。
-- 结论基于特定版本的微信读书 App，更新后行为可能变化。欢迎拿样张书复现任何一条结论；不符请开 issue 并附探针编号。
+- 早期那本 17 章 / 78 探针的样张书**未随本仓库发布**，其中的结论已经并入 `SKILL.md`；仓库只保留这本按真书形态重做的样板书。
+- 结论基于特定版本的微信读书 App，更新后行为可能变化。欢迎拿样板书复现任何一条结论；不符请开 issue 并写明章节、设备与 App 版本。
+- 样板书作者署名用的是 GitHub 用户名，导入后**不会**与书城任何条目关联（没有推荐值、作者不可点），这是预期行为，不是 bug。
 
 ## 许可
 
-文档、规则、样张书、图标：[CC BY 4.0](LICENSE) —— 转载或改编请署名并注明来源链接。
+文档、样式表、样板书：[CC BY 4.0](LICENSE) —— 转载或改编请署名并注明来源链接。
 
 © 2026 ShannonChenCHN
 
 ## 与前身仓库的关系
 
-本仓库取代 `weread-epub-style-support`（2026-10-04 建立，已退役）。内容按「skill 即单一真源」重组：规范正文进入 `SKILL.md`，原「支持度报告」并入 `docs/` 作为历史基线。原仓库的构建脚本、19 张截图、`AGENTS.md`、`llms.txt` 未迁移。
+本仓库取代 `weread-epub-style-support`（2026-10-04 建立，已退役）。内容按「skill 即单一真源」重组：规范正文进入 `SKILL.md`，可复现资产换成一本带源码的样板书。原仓库的构建脚本、19 张截图、`AGENTS.md`、`llms.txt` 与两份历史基线文档（`docs/`）未迁移（v1.7.0 起移除）。
 
 **非官方**：本项目与腾讯 / 微信读书无隶属关系，相关商标归各自所有者。
