@@ -27,7 +27,7 @@ description: >
   作者实体名、书城条目匹配、同名条目定向、封面决定匹配、换封面才有推荐值、下架书还能识别吗**、
   **标题间距、讲标题间距、章标题间距、两行标题、标题行距大、标题间距宽**。
 category: 工具
-version: 1.9.1
+version: 1.9.2
 license: CC-BY-4.0
 ---
 
@@ -451,13 +451,17 @@ body   { background: #FDEEED; }
 - **不要在外面再包一层 div**：margin 会穿透到包装层，留白整体上移或失效，
   这类「留白突然不对」的返工已发生过两次。底色靠 `html`/`body`/`body.class` 三处，与外壳无关。
 
-**题记页**：`.epigraph` 里先放 N 个 `.ep-sp` 空段把内容压到页面中部，再依次是
-`.ep-quote`（楷体、居中、1.15em）、`img.ep-rule`、`.ep-name`（楷体、加粗、居中）。
-引文与署名用 **`div` 而非 `p`**（`p` 会被首行缩进顶偏，居中行整体右移约两字）；
-横线图必须 `display:block; margin:0.8em auto 0`——行内 img 的垂直 margin 真机不生效。
-**但 `margin:auto` 是唯一的居中路径，不能只靠它**：阅读器一旦不认 img 的 `display:block`
-（把它当行内元素），`auto` 立刻失效，横线就落到左边，而且看起来完全像「忘了居中」。
-所以父级 `.epigraph` 必须同时写 `text-align:center`——块级时靠 `auto`、行内时靠继承，两条路都在。
+**题记页**：`.epigraph` 里先放几个 `.ep-sp` 空段把引文推到页面中部偏上，再放一句
+`.ep-quote`（楷体、居中、1.15em）。引文用 **`div` 而非 `p`**（`p` 会被首行缩进顶偏，
+居中行整体右移约两字）。样板书这一页**只放引文**，不排横线、不排署名——写过之后删了：
+一句话被三道元素（引文 / 横线 / 署名）切成三段，留白和节奏都不如单独一句干净。
+
+要加横线与署名时，`.ep-rule` + `.ep-name` 两个可选类还在模板里，注意两点：
+
+- 横线图必须 `display:block; margin:0.8em auto 0`（行内 img 的垂直 margin 真机不生效）；
+- **`margin:auto` 不能是唯一的居中路径**：阅读器一旦不认 img 的 `display:block`（把它当行内元素），
+  `auto` 立刻失效、线落左，看起来完全像「忘了居中」。父级 `.epigraph` 那块
+  `text-align:center` 就是给这种情况留的兜底——块级靠 `auto`、行内靠继承，两条路都在。
 
 **专栏框**：只画一道外框 `border: 1px`，颜色与章标题同色；**标题不再压第二条线**——
 外框本身已经是一道同色线，标题下再画一条，框里就有两条平行线互相抢，读起来像表格。
@@ -487,7 +491,7 @@ body   { background: #FDEEED; }
 - [ ] 表格保留原生 HTML
 - [ ] 全稿无 `flex` / `transform` / `text-shadow` / `small-caps` / 扩展 B 区生僻字
 - [ ] 版权页每行是 `div.cr-line{margin:0}`，字段用**全角空格**对齐，且**没有**外套包装 div
-- [ ] 题记/献词的横线图：父级写了 `text-align:center`（`margin:auto` 在阅读器里可能失效）
+- [ ] 题记/献词里若放了横线图：父级写了 `text-align:center`（`margin:auto` 在阅读器里可能失效）
 - [ ] 短分隔线用的是**画进透明 PNG 的图片线**（`hr` + % 边距、连续 `—` 字符均已真机证伪）
 - [ ] 标点符号已对照原书**逐字核对**：全角 `／`(U+FF0F) ≠ 半角 `/`(U+002F)（CIP 著录行用半角）、
   间隔号 `·`(U+00B7) 左右间距不足时改用全宽 `・`(U+30FB)，间隔号/破折号/省略号是重灾区
@@ -519,7 +523,7 @@ body   { background: #FDEEED; }
 | 书名页 | `titlepage.xhtml` | `.t-name` `.t-sub` `.t-author` `.t-pub` `.t-note` |
 | 作者简介 / 内容简介 | `author.xhtml` `intro.xhtml` | `h2.front-h` + 官方类 `secondTitle`（宋体标题）+ `.bio-p` |
 | 版权页（CIP 版式 + 整页底色） | `copyright.xhtml` + `cip-page.css` | `.cip-head` + `.cr-line`（每行一个 div、`margin:0`）+ `.cr-gap` + `.cr-push`（4em 留白）+ `.cpy-hr`；**无标题**，首行直接是编目行 |
-| 题记页 | `epigraph.xhtml` | `.epigraph`（`text-align:center` 兜底）+ 9 个 `.ep-sp` 空段 + `.ep-quote`（楷体/居中/1.15em）+ `img.ep-rule`（`display:block` + `margin:auto`）+ `.ep-name` |
+| 题记页 | `epigraph.xhtml` | `.epigraph`（`text-align:center` 兜底）+ 5 个 `.ep-sp` 空段 + 一句 `.ep-quote`（楷体/居中/1.15em）；**只有引文**，横线与署名已删（可选类 `.ep-rule` / `.ep-name` 仍在模板里） |
 | 章扉页（两行标题，整页同色） | `ch01.xhtml`–`ch04.xhtml` | `h1.firstTitle` + `.chap-front`（色 `#8a3b2e`）+ `.ch-num` + 4 个 `.flat` 空段下推 |
 | 节 / 小节 | 各 `chNN-sN.xhtml` | `h2.sec` + `secondTitle`（1.45em、主题色、下方同色 1px 通栏装饰线）/ `h3.sub` + `thirdTitle`（1.16em、同色，**不带序号**） |
 | 前言 / 后记 | `preface.xhtml` `houji.xhtml` | `h1.pn-title.firstTitle`（居左 + 同色装饰线）+ 末尾 `.sign`（楷体署名，后记只署名） |
@@ -548,7 +552,7 @@ body   { background: #FDEEED; }
 | 「加注字角标 / 点注弹出注释框 / 脚注」 | §2b：`<img class="qqreader-footnote" alt="注文…">` + `assets/note-badge-48.png` |
 | 「章扉页 / 版权页 / 落款怎么排」 | `assets/weread-safe.css` 里的 `.chap-front` / `.cr-*` / `.sign*` |
 | 「标题要带那条装饰线 / 标题要主题色」 | `.pn-title`（前言后记）、`.sec`（节）、`.sub`（小节），见 §3.1 |
-| 「加个题记页 / 卷首语」 | `.epigraph` + `.ep-sp` + `.ep-quote` + `.ep-name`，见 §3.1 |
+| 「加个题记页 / 卷首语」 | `.epigraph` + `.ep-sp` + `.ep-quote`（要横线和署名再加 `.ep-rule` / `.ep-name`），见 §3.1 |
 | 「加个专栏框」 | `.col-box` + `.col-h` + `.col-p`，见 §3.1 |
 
 若用户对效果存疑，提示他：把样板书导入微信读书，翻到第二章 §二 看引文、第三章 §二 看两种线，

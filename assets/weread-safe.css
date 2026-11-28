@@ -163,13 +163,13 @@ h4 {
   margin: 0.2em 0 1em;
 }
 
-/* ---- 题记页：对齐《大道》text/epi.xhtml --------------------------------- */
-/* 结构：一堆 .ep-sp 空段把内容推到页面中部，引文 → 短横线图 → 署名，
-   三者都居中。引文与署名用 div 承载：用 p 会被 App 的首行缩进顶偏。 */
+/* ---- 题记页 ------------------------------------------------------------- */
+/* 结构：一堆 .ep-sp 空段把引文推到页面三分之一处，再放一句楷体居中的引文。
+   题记页**只留引文**，不排短横线、不排署名（2026-11-28 按要求去掉）；
+   下面 .ep-rule / .ep-name 两件是可选部件，别的书要用横线和署名时再加。 */
 
-/* 整页居中在父级兜底：只看 .ep-rule 的 margin:auto 是不够的——阅读器一旦
-   不认 img 的 display:block（把它当行内元素），auto 立刻失效，横线就落到左边。
-   父级 text-align:center 让行内图也能居中，两条路同时留着才稳。 */
+/* 父级 text-align:center 是给「题记里塞了行内元素」准备的兜底（比如横线图）：
+   阅读器一旦不认 img 的 display:block，margin:auto 立刻失效、图落左。 */
 .epigraph {
   margin-top: 10%;
   text-align: center;
@@ -191,13 +191,14 @@ h4 {
   margin: 4em 0 0;
 }
 
-/* 真机点：行内 img 的垂直 margin 不生效，必须 display:block + margin-top，
-   auto 负责水平居中（text-align 对行内图有效，但块级后得靠 auto）。 */
+/* 可选：题记下方的短横线。行内 img 的垂直 margin 不生效，必须 display:block，
+   auto 负责水平居中；父级再留 text-align 做第二条路。 */
 .ep-rule {
   display: block;
   margin: 0.8em auto 0;
 }
 
+/* 可选：横线下方的署名，楷体加粗居中 */
 .ep-name {
   font-family: "汉仪楷体S", "ETrump KaiTi", "方正仿宋", "FZFSJW--GB1-0",
                "PingFang SC", -apple-system, "SF UI Text", "Lucida Grande",
