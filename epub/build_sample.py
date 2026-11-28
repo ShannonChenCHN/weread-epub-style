@@ -259,6 +259,15 @@ def main():
     print("· 校验通过：xhtml=%d spine=%d 字数=%d 规则=%d" % (nxhtml, nspine, words, rules))
 
     if args.check:
+        # 顺带确认仓库里的成品包确实由当前源码构建（防止改了源码忘了重新打包）
+        with tempfile.TemporaryDirectory() as tmp:
+            fresh = Path(tmp) / "fresh.epub"
+            build(fresh, None, None)
+            if not DEFAULT_OUT.exists():
+                fail("仓库里没有成品包：%s" % DEFAULT_OUT.name)
+            if fresh.read_bytes() != DEFAULT_OUT.read_bytes():
+                fail("成品包与当前源码不一致，先跑一次 python3 epub/build_sample.py")
+        print("· 成品包与源码一致：%s" % DEFAULT_OUT.name)
         return
 
     out, nentries = build(args.out, args.uid, args.date)
