@@ -28,8 +28,8 @@ TEMPLATE_CSS = REPO / "assets" / "weread-safe.css"
 BOOK_CSS = OEBPS / "style.css"
 DEFAULT_OUT = ROOT / "weread-epub-style-sample-1.0.epub"
 
-WORD_MIN, WORD_MAX = 11000, 13000
-EXPECT_XHTML, EXPECT_SPINE = 21, 20
+WORD_MIN, WORD_MAX = 11000, 13500
+EXPECT_XHTML, EXPECT_SPINE = 22, 21
 FIXED_TIME = (2026, 11, 28, 0, 0, 0)
 
 CJK = re.compile(r"[\u4e00-\u9fff]")
@@ -272,7 +272,7 @@ def main():
 
     out, nentries = build(args.out, args.uid, args.date)
     # 屏数估算：正文按每屏 400 字，另加封面、前置页与 5 张章扉页各占一屏
-    screens = words / 400 + 12
+    screens = words / 400 + 13
     print("· 已写出 %s" % out)
     print("  条目 %d 个，体积 %.1f KB（约 %.0f 屏）"
           % (nentries, out.stat().st_size / 1024, screens))

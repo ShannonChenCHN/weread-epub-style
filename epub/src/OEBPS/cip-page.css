@@ -11,4 +11,7 @@ body {
 
 .cip-page {
   background: #f7f2e7;
+  /* 内容不满一屏时兜底：只挂底色的三处，不加包装 div——包装层会让
+     版权页 8em 的留白发生 margin 穿透，位置整体漂移 */
+  min-height: 28em;
 }

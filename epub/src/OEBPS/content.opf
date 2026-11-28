@@ -32,6 +32,7 @@
     <item id="author" href="author.xhtml" media-type="application/xhtml+xml"/>
     <item id="intro" href="intro.xhtml" media-type="application/xhtml+xml"/>
     <item id="copyright" href="copyright.xhtml" media-type="application/xhtml+xml"/>
+    <item id="epigraph" href="epigraph.xhtml" media-type="application/xhtml+xml"/>
     <item id="preface" href="preface.xhtml" media-type="application/xhtml+xml"/>
     <item id="ch01" href="ch01.xhtml" media-type="application/xhtml+xml"/>
     <item id="ch01-s1" href="ch01-s1.xhtml" media-type="application/xhtml+xml"/>
@@ -54,6 +55,7 @@
     <itemref idref="author"/>
     <itemref idref="intro"/>
     <itemref idref="copyright"/>
+    <itemref idref="epigraph"/>
     <itemref idref="preface"/>
     <itemref idref="ch01"/>
     <itemref idref="ch01-s1"/>
