@@ -65,13 +65,15 @@ h4 {
 
 /* ---- 章扉页（两行标题：<span> 行 + <br/> + 标题行）---------------------- */
 
+/* 章扉页：两行标题同色（序号行与标题行统一为暗棕），整页居中 */
 .chap-front {
   text-align: center;
+  color: #8a3b2e;
   margin: 0;
   letter-spacing: 0.08em;
 }
 
-/* 「第一章」这类序号行，字号小一点、颜色偏棕，与书名页主色呼应 */
+/* 「第一章」这类序号行，字号小一点、字距松一点，颜色与扉页标题一致 */
 .ch-num {
   font-size: 0.85em;
   letter-spacing: 0.12em;
@@ -135,11 +137,15 @@ h4 {
   margin: 1em 0;
 }
 
-/* 引文出处（书名 / 页码 / 说话人），右对齐小字。用 div 承载，
-   用 p 会被 App 的首行缩进顶偏，右对齐看得出空隙。 */
+/* 引文出处（书名 / 页码 / 说话人）：楷体 + 与引文同一个棕色，右对齐小字。
+   出处与引文同色同字体，读者才会把它读成引文的一部分，而不是一条注释。
+   用 div 承载：用 p 会被 App 的首行缩进顶偏，右对齐看得出空隙。 */
 .quote-src {
+  font-family: "汉仪楷体S", "ETrump KaiTi", "方正仿宋", "FZFSJW--GB1-0",
+               "PingFang SC", -apple-system, "SF UI Text", "Lucida Grande",
+               STheiti, "Microsoft YaHei", sans-serif;
   font-size: 0.85em;
-  color: #777;
+  color: brown;
   text-align: right;
   margin: 0.2em 0 1em;
 }
@@ -238,39 +244,53 @@ code {
   margin: 1.2em 0 0.4em;
 }
 
+/* 图题 / 表题：位于图片下方，楷体、黑字、水平居中，比正文小一号 */
 .cap-t {
-  font-size: 0.85em;
-  color: #333;
+  font-family: "汉仪楷体S", "ETrump KaiTi", "方正仿宋", "FZFSJW--GB1-0",
+               "PingFang SC", -apple-system, "SF UI Text", "Lucida Grande",
+               STheiti, "Microsoft YaHei", sans-serif;
+  font-size: 0.9em;
+  color: #000;
   text-align: center;
   margin: 0.2em 0;
 }
 
-/* 资料来源 / 图片来源，比图注再小一号、更浅 */
+/* 图注 / 表注：位于图题下方，同样楷体黑字居中，比图题再小一号。
+   题在上、注在下，顺序由 HTML 保证（构建脚本有断言）。 */
 .cap-s {
-  font-size: 0.8em;
-  color: #777;
+  font-family: "汉仪楷体S", "ETrump KaiTi", "方正仿宋", "FZFSJW--GB1-0",
+               "PingFang SC", -apple-system, "SF UI Text", "Lucida Grande",
+               STheiti, "Microsoft YaHei", sans-serif;
+  font-size: 0.85em;
+  color: #000;
   text-align: center;
   margin: 0.2em 0 1em;
 }
 
 /* 短居中的分隔线：容器居中 + 放进一张画好线的透明 PNG。
-   不要用 hr 加百分比边距，也不要连打一串「——」，两者实测都有断缝或无效。 */
+   不要用 hr 加百分比边距，也不要连打一串「——」，两者实测都有断缝或无效。
+   线宽在出图时画 1px；画布要窄于最窄的手机屏（见样板书第三章 §二）。 */
 .rule-c {
   text-align: center;
   margin: 1.4em 0;
 }
 
-/* ---- 落款（右对齐署名，用 div 承载）------------------------------------ */
+/* ---- 落款（右对齐署名，楷体，用 div 承载）------------------------------ */
 
 .sign {
+  font-family: "汉仪楷体S", "ETrump KaiTi", "方正仿宋", "FZFSJW--GB1-0",
+               "PingFang SC", -apple-system, "SF UI Text", "Lucida Grande",
+               STheiti, "Microsoft YaHei", sans-serif;
   text-align: right;
   margin: 1.6em 0 0.2em;
 }
 
 .sign-date {
+  font-family: "汉仪楷体S", "ETrump KaiTi", "方正仿宋", "FZFSJW--GB1-0",
+               "PingFang SC", -apple-system, "SF UI Text", "Lucida Grande",
+               STheiti, "Microsoft YaHei", sans-serif;
   text-align: right;
   font-size: 0.9em;
-  color: #666;
   margin: 0.2em 0;
 }
 
@@ -376,9 +396,11 @@ code {
 
 /* ---- 分割线 / 上下标 ---------------------------------------------------- */
 
+/* 通栏线：1px、浅灰。想更细只能靠减淡颜色——1px 在 2x/3x 屏上已经是
+   物理 2~3 像素，再细的写法各端行为不一致。短居中线的图片同理，线宽画 1px。 */
 hr {
   border: none;
-  border-top: 1px solid #ccc;
+  border-top: 1px solid #d8d8d8;
   margin: 1.2em 0;
 }
 

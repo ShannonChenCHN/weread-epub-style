@@ -79,24 +79,18 @@ def make_cover(out: Path):
     draw.rectangle([60, 60, w - 61, h - 61], outline=FRAME, width=1)
 
     line1 = "微信读书"
-    line2 = "EPUB 样板书"
-    f1 = fit_font(draw, line1, FONT_SERIF_BOLD, 620, 132)
-    f2 = fit_font(draw, line2, FONT_SERIF_BOLD, 700, 112)
-    draw.text((w / 2, 498), line1, font=f1, fill=INK, anchor="mm")
-    draw.text((w / 2, 676), line2, font=f2, fill=INK, anchor="mm")
+    line2 = "EPUB样板书"
+    f1 = fit_font(draw, line1, FONT_SERIF_BOLD, 470, 104)
+    f2 = fit_font(draw, line2, FONT_SERIF_BOLD, 530, 88)
+    draw.text((w / 2, 520), line1, font=f1, fill=INK, anchor="mm")
+    draw.text((w / 2, 650), line2, font=f2, fill=INK, anchor="mm")
 
-    draw.line([(w / 2 - 120, 782), (w / 2 + 120, 782)], fill=ACCENT, width=3)
-
-    f_sub = pick_font(FONT_SERIF_REGULAR, 38)
-    draw.text((w / 2, 852), "一本自己做的样书", font=f_sub, fill=MUTED, anchor="mm")
-    f_sub2 = pick_font(FONT_SERIF_REGULAR, 27)
-    draw.text((w / 2, 906), "可导入 · 可对照 · 可重建", font=f_sub2, fill=MUTED, anchor="mm")
-
+    # 封面只留书名、署名与免责小字：副标题与装饰横线都不留（2026-11-28 按要求去掉）
     f_author = pick_font(FONT_SERIF_REGULAR, 42)
-    draw.text((w / 2, 1176), "ShannonChenCHN", font=f_author, fill=INK, anchor="mm")
+    draw.text((w / 2, 1024), "大肥鱼", font=f_author, fill=INK, anchor="mm")
 
     f_note = pick_font(FONT_SERIF_REGULAR, 24)
-    draw.text((w / 2, 1362), "非官方示例 · 开源项目", font=f_note, fill=FAINT, anchor="mm")
+    draw.text((w / 2, 1362), "非官方示例·开源项目", font=f_note, fill=FAINT, anchor="mm")
 
     path = out / "cover.jpg"
     img.save(path, "JPEG", quality=88, optimize=True, progressive=True)
@@ -105,13 +99,76 @@ def make_cover(out: Path):
 
 def make_rule(out: Path):
     # 画布必须比手机屏窄：微信读书按图片原始像素显示，CSS 定宽无效。
-    # 1400 宽的画布在 375 的屏上会被缩到一半以下，2px 的线细到看不见。
+    # 1400 宽的画布在 375 的屏上会被缩到一半以下，线细到看不见。
+    # 线宽画 1px、色取浅灰：1px 已是可控的最细值，再细只能靠减淡颜色。
     w, h, seg = 300, 20, 208
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
     x0 = (w - seg) // 2
-    draw.line([(x0, h // 2), (x0 + seg, h // 2)], fill=(102, 102, 102, 255), width=2)
+    draw.line([(x0, h // 2), (x0 + seg, h // 2)], fill=(138, 138, 138, 255), width=1)
     path = out / "rule-center.png"
+    img.save(path, "PNG", optimize=True)
+    return path
+
+
+def make_fig_table(out: Path):
+    """表格示例：整张表格画成图片（微信读书里复杂表格用截图，不用原生 table）。
+
+    画布控制在 760 宽：手机屏会把更宽的图整体缩小，字会跟着糊；
+    画布越窄、字号越大，缩到屏宽之后越清楚。
+    """
+    w, h = 760, 500
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+
+    x0, x1 = 20, 740
+    cols = [250, 250, 240]
+    top, row_h = 90, 76
+    rows = 4
+
+    line = (170, 160, 142, 255)
+    head_bg = (238, 232, 218, 255)
+    body_bg = (250, 247, 240, 255)
+
+    # 行底色
+    draw.rectangle([x0, top, x1, top + row_h], fill=head_bg)
+    for r in range(1, rows):
+        y = top + r * row_h
+        draw.rectangle([x0, y, x1, y + row_h], fill=body_bg)
+
+    # 1px 网格
+    for r in range(rows + 1):
+        y = top + r * row_h
+        draw.line([(x0, y), (x1, y)], fill=line, width=1)
+    cx = x0
+    draw.line([(cx, top), (cx, top + rows * row_h)], fill=line, width=1)
+    for c in cols:
+        cx += c
+        draw.line([(cx, top), (cx, top + rows * row_h)], fill=line, width=1)
+
+    data = [
+        ("处理方式", "三列的表格", "七列的表格"),
+        ("原生table", "勉强可读", "挤成一团"),
+        ("改成列表", "可读，层次变平", "层次全平"),
+        ("出成图片", "保持原样", "保持原样"),
+    ]
+    f_head = pick_font(FONT_SERIF_BOLD, 30)
+    f_body = pick_font(FONT_SERIF_REGULAR, 30)
+
+    for r, row in enumerate(data):
+        y = top + r * row_h + row_h // 2
+        x = x0
+        for c, text in enumerate(row):
+            cx_cell = x + cols[c] // 2
+            draw.text(
+                (cx_cell, y), text,
+                font=f_head if r == 0 else f_body,
+                fill=INK,
+                anchor="mm",
+            )
+            x += cols[c]
+
+    path = out / "fig-table.png"
     img.save(path, "PNG", optimize=True)
     return path
 
@@ -213,6 +270,7 @@ def main():
         "rule-center.png",
         "fig-plate.png",
         "fig-grid.png",
+        "fig-table.png",
         "note.png",
     ]
     if not args.force:
@@ -225,6 +283,7 @@ def main():
         make_rule(out),
         make_fig_plate(out),
         make_fig_grid(out),
+        make_fig_table(out),
     ]
     note_dst = out / "note.png"
     shutil.copyfile(NOTE_SRC, note_dst)
