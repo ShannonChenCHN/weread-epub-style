@@ -4,11 +4,11 @@
 
 把「哪些排版手段在微信读书里还活着」从猜测变成可复现的事实，并以 **AI 可直接加载的 skill** 形式交付。
 
-> 结论全部来自真机逐屏实测：早期用一本 17 章 / 78 探针的样张书逐条判读，现在由仓库里这本 4 章的《微信读书 EPUB 样板书》做全量回归。未验证的一律标注「待真机确认」，不写成实测结论。
+> 结论全部来自真机逐屏实测：早期用一本 17 章 / 78 探针的样张书逐条判读，现在由仓库里这本 4 章的《微信读书EPUB样板书》做全量回归。未验证的一律标注「待真机确认」，不写成实测结论。
 
 ## English summary
 
-This repo documents, with **real-device testing**, which EPUB/CSS features actually render in **WeChat Reading (微信读书)** — a self-developed (non-WebView) engine that silently rewrites or drops a lot of standard CSS. It ships an AI-loadable skill (`SKILL.md`), ready-to-paste CSS recipes, and a **4-chapter sample book** (《微信读书 EPUB 样板书》) with its **full source under `epub/src`**: rebuild it with one command, import it, and check every claim yourself. Docs, stylesheet and sample book are CC BY 4.0. Not affiliated with Tencent or WeRead.
+This repo documents, with **real-device testing**, which EPUB/CSS features actually render in **WeChat Reading (微信读书)** — a self-developed (non-WebView) engine that silently rewrites or drops a lot of standard CSS. It ships an AI-loadable skill (`SKILL.md`), ready-to-paste CSS recipes, and a **4-chapter sample book** (《微信读书EPUB样板书》) with its **full source under `epub/src`**: rebuild it with one command, import it, and check every claim yourself. Docs, stylesheet and sample book are CC BY 4.0. Not affiliated with Tencent or WeRead.
 
 ## 这是什么 / 为什么值得信
 
@@ -46,7 +46,7 @@ This repo documents, with **real-device testing**, which EPUB/CSS features actua
     └── src/                                样板书源码：mimetype + META-INF + OEBPS
         └── OEBPS/  style.css（= assets/weread-safe.css 的逐字节副本）
                     cip-page.css（只挂版权页与章扉页的整页底色）
-                    21 个 xhtml · images/（封面、注字角标、两张示意图、短分隔线）
+                    21 个 xhtml · images/（封面、注字角标、两张示意图、一张表格截图、短分隔线）
 ```
 
 ## 怎么用
@@ -68,16 +68,17 @@ python3 epub/build_sample.py --check      # 只校验，不出包
 
 1. 下载 `epub/weread-epub-style-sample-1.0.epub`（或在 Release 里取附件）。
 2. 导入微信读书：App 底部「书架」→ 右上角「+」→「从本地导入」；网页版 weread.qq.com 也有「导入书籍」。
-3. 逐页对照 `SKILL.md` 的预期结果，最快的三处是：
-   - **第二章 §二「引文的两种姿态」** —— 楷体 + 棕色，左灰竖线的两种变体；
-   - **第三章 §二「一条线的三种死法」** —— 通栏线与短分隔线并排，前者是标签、后者是图片；
+3. 逐页对照 `SKILL.md` 的预期结果，最快的四处是：
+   - **第二章 §二「引文的两种姿态」** —— 楷体 + 棕色，左灰竖线的两种变体，出处与引文同色；
+   - **第三章 §二「一条线的三种死法」** —— 通栏线与短分隔线并排，前者是标签、后者是图片，都是 1px；
+   - **第三章 §一「重排的代价」** —— 一张画成图片的表，表题在上、表注在下，楷体黑字居中；
    - **第一章 §三「清样上的红笔」** —— 行内「注」字角标，点一下是否弹出注文。
 
 配方已经写在本仓库里，**不需要解析 EPUB 内部**——样板书只是「验收标准」的锚点。
 
 ## 样板书里有什么
 
-4 章、约 1.2 万字、21 个 xhtml，手机端约 40 屏。按真书顺序排：封面、书名页、作者简介、内容简介、版权页（CIP 风 + 整页底色）、目录、前言、四张章扉页、十节正文（含小节、引文、图注、弹注、通栏线、短分隔线、落款）。
+4 章、约 1.2 万字、21 个 xhtml，手机端约 43 屏。按真书顺序排：封面、书名页、作者简介、内容简介、版权页（CIP 风 + 整页底色 + 字段行）、前言（末尾楷体落款）、四张章扉页、十节正文（含小节、引文两式、图题与图注、表格截图、弹注、通栏线与短分隔线）、后记（只署名的落款）。目录交给阅读器自带的导航，书里不再排一页文字目录。
 
 它是**虚构设定的排版示例**：书名与作者署名为本项目所有，正文为原创文字，讲的就是这份稿子怎么变成这本书；版权页的 CIP 块只借版式，不含真实在版编目数据。
 
@@ -85,13 +86,13 @@ python3 epub/build_sample.py --check      # 只校验，不出包
 
 - 早期那本 17 章 / 78 探针的样张书**未随本仓库发布**，其中的结论已经并入 `SKILL.md`；仓库只保留这本按真书形态重做的样板书。
 - 结论基于特定版本的微信读书 App，更新后行为可能变化。欢迎拿样板书复现任何一条结论；不符请开 issue 并写明章节、设备与 App 版本。
-- 样板书作者署名用的是 GitHub 用户名，导入后**不会**与书城任何条目关联（没有推荐值、作者不可点），这是预期行为，不是 bug。
+- 样板书作者署名用的是笔名「大肥鱼」、出版者是「大肥鱼虚拟出版社」，导入后**不会**与书城任何条目关联（没有推荐值、作者不可点），这是预期行为，不是 bug。
 
 ## 许可
 
 文档、样式表、样板书：[CC BY 4.0](LICENSE) —— 转载或改编请署名并注明来源链接。
 
-© 2026 ShannonChenCHN
+© 2026 大肥鱼
 
 ## 与前身仓库的关系
 

@@ -33,6 +33,9 @@ EXPECT_XHTML, EXPECT_SPINE = 21, 20
 FIXED_TIME = (2026, 11, 28, 0, 0, 0)
 
 CJK = re.compile(r"[\u4e00-\u9fff]")
+# 盘古之白：汉字与西文/数字之间的半角空格。全角空格不在此列（章扉页下推、CIP 对齐要用）
+PANGU = re.compile(r"[\u4e00-\u9fff][ \u00a0][A-Za-z0-9]|[A-Za-z0-9][ \u00a0][\u4e00-\u9fff]")
+TAG = re.compile(r"<[^>]+>")
 
 
 class CheckError(SystemExit):
@@ -107,7 +110,24 @@ def check_content():
                 fail("%s 有 img 缺 alt" % p.name)
         if p.name != "nav.xhtml":
             body = text.split("<body", 1)[1].split(">", 1)[1].rsplit("</body>", 1)[0]
-            words += len(CJK.findall(re.sub(r"<[^>]+>", "", body)))
+            plain = TAG.sub("", body)
+            words += len(CJK.findall(plain))
+
+            bad = PANGU.search(plain)
+            if bad:
+                fail("%s 有中西文之间的空格（盘古之白）：…%s…" % (p.name, plain[max(0, bad.start() - 6):bad.end() + 6]))
+
+            if "ShannonChenCHN" in text.replace("github.com/ShannonChenCHN", ""):
+                fail("%s 里还有旧署名（作者现为「大肥鱼」）" % p.name)
+
+            # 图题/表题在上、图注/表注在下
+            if 'class="cap-t"' in text:
+                i_t = text.find('class="cap-t"')
+                i_s = text.find('class="cap-s"')
+                if i_s < 0:
+                    fail("%s 有图题却没有图注（cap-t / cap-s 必须成对）" % p.name)
+                if i_s < i_t:
+                    fail("%s 的图注排在图题之前（应当图题在上、图注在下）" % p.name)
 
     if not (WORD_MIN <= words <= WORD_MAX):
         fail("正文字数 %d 不在 [%d, %d] 区间" % (words, WORD_MIN, WORD_MAX))

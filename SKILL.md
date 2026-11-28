@@ -27,14 +27,14 @@ description: >
   作者实体名、书城条目匹配、同名条目定向、封面决定匹配、换封面才有推荐值、下架书还能识别吗**、
   **标题间距、讲标题间距、章标题间距、两行标题、标题行距大、标题间距宽**。
 category: 工具
-version: 1.7.0
+version: 1.8.0
 license: CC-BY-4.0
 ---
 
 # 微信读书 EPUB 排版规范
 
 > 结论来自真机逐屏实测：早期用一本 17 章 / 78 探针的样张书逐条判读，现在由随附的
-> 《微信读书 EPUB 样板书》（4 章 / 21 个 xhtml）做全量回归。
+> 《微信读书EPUB样板书》（4 章 / 21 个 xhtml）做全量回归。
 > 可复现资产：成品 `epub/weread-epub-style-sample-1.0.epub`，源码 `epub/src/`（一条命令可重建）。
 > 早期探针书未随仓库发布，其结论已全部并入本文件。
 
@@ -253,22 +253,21 @@ license: CC-BY-4.0
 - **⚠️ 文本短横线（连续多个 U+2014）＝实测失败（真机复核 2026-10-05 第二轮）**。
   定位虽然可靠（`text-align` 生效），但 App 渲染下相邻 `—` 字形之间**有可见断缝**，
   看起来是一串断开的短线而不是一条线 → 不能当「细横线」用。
-- **✅ 短分隔线正解：把线画进透明 PNG**——图片是 App 里必渲染的元素，且按版心宽等比缩放，
+- **✅ 短分隔线正解：把线画进透明 PNG**——图片是 App 里必渲染的元素，
   线的位置/长度/粗细全部画死在图里，**零 CSS 布局依赖**：
-  - 画布宽取 1400px（大于任何手机版心宽，保证只做等比缩小、不会被放大失真）；
-  - 线粗 **2px**（缩到 350px 版心 ≈ **0.5px 极细发丝线**，抗锯齿渲染为一条若隐若现的细线。
-    真机迭代 2026-10-05：8px→2px 被判"太粗"，4px→1px 仍被判"偏粗"，2px→0.5px 通过；
-    若嫌太淡可把线色从 #666 加深到 #555 而不是加粗）；
-    线长按目标比例（如 20% 版心 = 280px）；
+  - **画布必须比最窄的手机屏还窄**（样板书用 300×20）。⚠️ 2026-11-28 修正旧结论：
+    早期推荐的 1400 宽画布会被整体缩到屏宽以下，2px 线缩完不足一像素，屏幕上等于消失；
+    画布窄了反而只做轻微放大，线更实。
+  - **线粗画 1px、色取 `#8a8a8a`**：1px 已是可控的最细值（2x/3x 屏上就是物理 2~3 像素），
+    再细只能靠减淡颜色，不能靠继续减数值。
+  - 线长按需（样板书是 208px，居中画 = `x0 = (300−208)/2`）；
   - **线在画布里的水平位置 = 对齐方式**（居中画 = 居中线、x=0 起画 = 居左线）；
-    **上下透明区 = 留白**（上留白 = y0×版心/1400，下留白 = (高−y0−线粗)×版心/1400）；
-  - 线色用中灰（#666 / #999），深浅阅读主题下都可见；
-  - PNG 必须在 OPF manifest 注册；引用写 `<img src="../images/rule-center.png" alt=""/>`。
-  - 生成脚本无需第三方依赖：按上面 4 条参数用 Pillow 十几行即可——建 1400×高 的 RGBA 透明画布，
-    在 `(x0, y0)` 处 `ImageDraw.line` 画 2px 线，上下留透明（`y0` 即上留白），存为调色板 PNG 控制体积。
-    原项目脚本未随本仓库发布。
+    上下透明区 = 留白；
+  - PNG 必须在 OPF manifest 注册；引用写 `<img src="images/rule-center.png" alt="短分隔线"/>`。
+  - 生成脚本见 `epub/make_images.py`（Pillow，十几行）：建透明 RGBA 画布，
+    `ImageDraw.line` 画 1px 线，存 PNG。
 - **✅ 通栏分隔线（注文区/广告区与正文分隔）＝裸 `hr` 全宽细线**（《财富自由之路》v8 实测）：
-  `hr { border:0; border-top:1px solid #b0b0b0; margin:1.8em 0; }`，注文段前裸 `<hr/>`。
+  `hr { border:0; border-top:1px solid #d8d8d8; margin:1.8em 0; }`，注文段前裸 `<hr/>`。
   关键是**宽度取满、不加左右 margin**——微信读书对 hr 左右 margin 处理不对称会画偏；
   通栏线天然"居中"。与上一条不矛盾：hr 能画**通栏**线，不能做**短**居中线。
 - **短行/图片定位要把 `text-align` 挂在段落自己的扁平类名上**，不要只挂在父 div 上靠继承
@@ -374,6 +373,20 @@ OPF/NCX/CSS 移入 `OEBPS/` 并同步 container 的 `full-path`、每章补 `<!D
 也不必补白画布。图注与图片各占一行（块级 div 的天然行为），图注不需要额外居中写法
 （继承父级即居中，但显式写 `text-align:center` 更稳）。
 
+**图题 / 图注 / 表题 / 表注的统一规矩（2026-11-28，样板书 v1.8.0）**：
+
+| 位置 | 内容 | 类名 | 样式 |
+| --- | --- | --- | --- |
+| 图片下方第一行 | 图题（`图1.1　版心与页边`）/ 表题 | `.cap-t` | 楷体整串字体栈、`color:#000`、居中、0.9em |
+| 图题下方 | 图注（资料来源…）/ 表注 | `.cap-s` | 同上，0.85em |
+
+- **顺序固定：图 → 题 → 注**。注排到题上面属常见笔误，样板书构建脚本里已有断言
+  （`cap-t` 必须早于 `cap-s`），别靠人记。
+- 题与注都用楷体、都不用灰：灰字在夜间模式会被压成看不清的暗线，而这行是给人读的。
+- **表格一律整表出图**：微信读书会把原生 `table` 的列宽压成等分，四列以上必糊；
+  出图时画布要窄于最窄手机屏（样板书用的是 760×500、字号 30px），缩到屏宽后仍可读。
+  表题、表注与图题、图注同一套规矩。
+
 **整页背景（易错项，已犯两次 ❌）**：给某一页铺底色（如版权页主题色）时，
 **作用域**与**真机可生效**必须一次同时满足：
 
@@ -438,8 +451,8 @@ body   { background: #FDEEED; }
 - `references/bookstore-matching.md`：**导入书关联书城条目的完整 SOP**（书城字段查询 URL、三轮真机证据、
   已排除项、排查清单），§六 是它的摘要版。
 - **样板书（自测 / 交付前对照用）**：`epub/weread-epub-style-sample-1.0.epub`
-  —— 4 章 / 21 个 xhtml / 约 1.2 万字，含书名页、作者简介、内容简介、版权页、目录、前言、
-  章扉页、节、小节、引文两式、图注、弹注、通栏线与短分隔线、落款。
+  —— 4 章 / 21 个 xhtml / 约 1.2 万字，含书名页、作者简介、内容简介、版权页、前言、
+  章扉页、节、小节、引文两式、图题与图注、表（截图表）、弹注、通栏线与短分隔线、落款、后记。
 - **样板书源码**：`epub/src/`（mimetype + META-INF + OEBPS，纯文本，可直接对比写法）、
   `epub/build_sample.py`（装配 + 断言 + 打包，标准库，无依赖）、
   `epub/make_images.py`（一次性出图脚本，产物已入库）。
@@ -450,18 +463,19 @@ body   { background: #FDEEED; }
 
 | 要素 | 文件 | 用到的类 / 写法 |
 | --- | --- | --- |
-| 封面 | `cover.xhtml` | `.cover-c` 包一张 1000×1500 的 JPG |
+| 封面 | `cover.xhtml` | `.cover-c` 包一张 1000×1500 的 JPG（图上只放书名、署名、免责小字） |
 | 书名页 | `titlepage.xhtml` | `.t-name` `.t-sub` `.t-author` `.t-pub` `.t-note` |
-| 作者简介 / 内容简介 | `author.xhtml` `intro.xhtml` | `.front-h`（居中标题）+ `.bio-p` |
-| 版权页（CIP 风 + 整页底色） | `copyright.xhtml` + `cip-page.css` | `.cr-h` `.cr-p` `.cr-gap` `.book-name` `.cpy-hr` |
-| 书内目录页 | `tocsum.xhtml` | `.toc-t` `.toc-item`（纯文字，不带动链接） |
-| 章扉页（两行标题） | `ch01.xhtml`–`ch04.xhtml` | `.chap-front` + `.ch-num` + 4 个 `.flat` 空段下推 |
-| 节 / 小节 | 各 `chNN-sN.xhtml` | `h2.sec` / `h3.sub`（标题直属 body） |
-| 引文两式 | `ch02-s2.xhtml` | `.quote-kai` / `.quote-kai-bq` + `.quote-src` |
-| 图注 | `ch01-s2.xhtml` `ch03-s1.xhtml` | `.fig-c` + `.cap-t` + `.cap-s` |
+| 作者简介 / 内容简介 | `author.xhtml` `intro.xhtml` | `h2.front-h` + 官方类 `secondTitle`（宋体标题）+ `.bio-p` |
+| 版权页（CIP 风 + 整页底色） | `copyright.xhtml` + `cip-page.css` | `h2.secondTitle` 标题 + `.cr-h` `.cr-p` `.cr-gap` `.book-name` `.cpy-hr` |
+| 章扉页（两行标题，整页同色） | `ch01.xhtml`–`ch04.xhtml` | `h1.firstTitle` + `.chap-front`（色 `#8a3b2e`）+ `.ch-num` + 4 个 `.flat` 空段下推 |
+| 节 / 小节 | 各 `chNN-sN.xhtml` | `h2.sec` + `secondTitle` / `h3.sub` + `thirdTitle`（标题直属 body） |
+| 前言 / 后记 | `preface.xhtml` `houji.xhtml` | `h1.firstTitle` + 末尾 `.sign`（楷体署名，后记只署名） |
+| 引文两式 | `ch02-s2.xhtml` | `.quote-kai` / `.quote-kai-bq` + `.quote-src`（楷体、与引文同棕色） |
+| 图题 / 图注 | `ch01-s2.xhtml` `ch03-s1.xhtml` | `.fig-c` + `.cap-t`（图题，楷体黑字居中）+ `.cap-s`（图注，同款再小一号） |
+| 表（整表出图） | `ch03-s1.xhtml` | `.fig-c` + `fig-table.png` + `.cap-t`（表题）+ `.cap-s`（表注） |
 | 弹注角标 | `ch01-s3.xhtml` `ch03-s2.xhtml` | `img.qqreader-footnote` + 注文入 `alt` |
-| 通栏线 / 短分隔线 | `ch03-s2.xhtml` | 裸 `hr` / `.rule-c` + `rule-center.png` |
-| 落款 | `ch01-s3.xhtml` `ch04-s2.xhtml` | `.sign` + `.sign-date` |
+| 通栏线 / 短分隔线 | `ch03-s2.xhtml` | 裸 `hr`（1px 浅灰）/ `.rule-c` + `rule-center.png`（画布 300×20、线 1px） |
+| 落款 | `preface.xhtml` `houji.xhtml` | `.sign` + `.sign-date`（均楷体） |
 
 ## 五、使用方式示例
 
