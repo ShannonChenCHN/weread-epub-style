@@ -76,20 +76,27 @@ def fit_font(draw, text, candidates, target_width, start_size, min_size=24):
 
 
 def make_formula(out: Path):
-    """整行公式出图：k = 1 /（1 − c）。
+    """整行公式出图：k = 1 /（1 − c），编号（2.1）画在图内右侧。
 
     为什么只能出图：分式要画一条横线、把分子分母上下对齐，CSS 里没有这个东西，
     真机又不支持 flex/grid，负 margin 叠层在不同字号下会错位。
     画布 720 宽、透明底、字色取正文墨色：微信读书会把超过版心的图按比例缩，
-    720 缩到手机上约 362，正好两倍密度，笔画不发虚；公式本身只占画布中间一小块，
-    两侧的透明留白让它在版心里自然居中，不必靠容器对齐。
+    720 缩到手机上约 362，正好两倍密度，笔画不发虚。
+
+    编号画在图内（不是图下的式题），照《宏观经济学二十五讲》的做法：
+    那条书里每张带编号的式图，都是整版心宽的一条，公式在左/居中、编号顶右缘。
+    好处是编号与公式永远对齐，读者放大缩小都不会错位；坏处是图的右侧必须留出
+    编号的位置，公式再宽也不能碰右缘——所以居中对象是「版心减编号」这一整条，
+    不是纯粹的版心中心。编号用全角括号配 Times 数字，与正文式号写法一致。
     """
-    w, h, em = 720, 130, 44
+    w, h, em = 720, 150, 44
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
 
     f_roman = pick_font(FONT_LATIN, em)
     f_ital = pick_font(FONT_LATIN_ITALIC, em)
+    f_cjk = pick_font(FONT_SERIF_REGULAR, int(em * 0.8))
+    f_num = pick_font(FONT_LATIN, int(em * 0.8))
 
     def seg_w(segs):
         total = 0
@@ -98,14 +105,28 @@ def make_formula(out: Path):
             total += right - left
         return total
 
-    def draw_segs(x_center, y, segs, vanchor):
-        x = x_center - seg_w(segs) / 2
+    def draw_segs(x_left, y, segs, vanchor):
+        x = x_left
         for text, font in segs:
             draw.text((x, y), text, font=font, fill=INK, anchor="l" + vanchor)
             left, _, right, _ = draw.textbbox((0, 0), text, font=font)
             x += right - left
 
-    # 左半截：k = （变量斜体，等号与空格正体）
+    # 编号：（2.1）——全角括号 + Times 数字，右端距画布 14px（2 倍密度下约 7px）。
+    # 按「墨迹右缘」对齐，不按字宽：全角右括号自带一大截右侧边距，
+    # 用字宽顶边会让编号看着往左缩进十几个像素。
+    num_segs = [("\uff08", f_cjk), ("2.1", f_num), ("\uff09", f_cjk)]
+    probe = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    pdraw = ImageDraw.Draw(probe)
+    px = 0
+    for text, font in num_segs:
+        pdraw.text((px, h // 2), text, font=font, fill=INK, anchor="lm")
+        left, _, right, _ = pdraw.textbbox((0, 0), text, font=font)
+        px += right - left
+    pb = probe.getbbox()
+    x_num = w - 14 - pb[2]
+
+    # 左半截：k = （变量斜体，等号正体）
     head = [("k", f_ital), (" = ", f_roman)]
     # 右半截：1 /（1 − c）；减号用 U+2212，两侧留空格，c 斜体
     num = [("1", f_roman)]
@@ -115,8 +136,10 @@ def make_formula(out: Path):
     frac_w = max(seg_w(num), seg_w(den)) + 16
     gap_head = 14
 
+    # 公式在「版心 − 编号」这一条里居中，避免压到右边的编号
+    body_w = x_num - 14
     total = seg_w(head) + gap_head + frac_w
-    x_head = (w - total) / 2
+    x_head = (body_w - total) / 2
     y_bar = h // 2
 
     for text, font in head:
@@ -125,10 +148,12 @@ def make_formula(out: Path):
         x_head += right - left
 
     xf = x_head + gap_head + frac_w / 2
-    draw_segs(xf, y_bar - bar_gap, num, "s")
-    draw_segs(xf, y_bar + bar_gap, den, "a")
+    draw_segs(xf - seg_w(num) / 2, y_bar - bar_gap, num, "s")
+    draw_segs(xf - seg_w(den) / 2, y_bar + bar_gap, den, "a")
     # 分数线 2px：画布是两倍密度，落到屏幕上正好 1px
     draw.line([(xf - frac_w / 2, y_bar), (xf + frac_w / 2, y_bar)], fill=INK, width=2)
+
+    draw_segs(x_num, y_bar, num_segs, "m")
 
     path = out / "fig-formula.png"
     img.save(path, "PNG", optimize=True)
