@@ -588,6 +588,12 @@ CSS 排不出分数线，真机也没有 flex/grid，靠负边距叠层在读者
   `epub/build_sample.py`（装配 + 断言 + 打包，标准库，无依赖）、
   `epub/make_images.py`（一次性出图脚本，产物已入库）。
   重建：`python3 epub/build_sample.py --sync-css`。
+
+> **样板书不生成预览页 / 体检报告**（2026-11-28 用户明确要求）。
+> 它是给人**导入微信读书真机看**的成品，`weread-epub-preview` 那套 `*.preview/` 只是中间产物，
+> 看完就废，还要额外花时间截图核对。交付时只贴 `.epub` 一个文件。
+> 样式是否合规靠 `--check`（逐字节比对成品包）与 `build_sample.py` 的断言，
+> 不靠预览页。要验证真机观感，直接导入微信读书。
 - 仓库（规范、样板书、模板同一处）：https://github.com/ShannonChenCHN/weread-epub-style
 
 **样板书要素地图**（要抄哪种版式，直接看对应文件，别从零写）：
