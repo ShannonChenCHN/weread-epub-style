@@ -27,14 +27,14 @@ description: >
   作者实体名、书城条目匹配、同名条目定向、封面决定匹配、换封面才有推荐值、下架书还能识别吗**、
   **标题间距、讲标题间距、章标题间距、两行标题、标题行距大、标题间距宽**。
 category: 工具
-version: 1.8.0
+version: 1.9.0
 license: CC-BY-4.0
 ---
 
 # 微信读书 EPUB 排版规范
 
 > 结论来自真机逐屏实测：早期用一本 17 章 / 78 探针的样张书逐条判读，现在由随附的
-> 《微信读书EPUB样板书》（4 章 / 21 个 xhtml）做全量回归。
+> 《微信读书EPUB样板书》（4 章 / 22 个 xhtml）做全量回归。
 > 可复现资产：成品 `epub/weread-epub-style-sample-1.0.epub`，源码 `epub/src/`（一条命令可重建）。
 > 早期探针书未随仓库发布，其结论已全部并入本文件。
 
@@ -384,7 +384,8 @@ OPF/NCX/CSS 移入 `OEBPS/` 并同步 container 的 `full-path`、每章补 `<!D
   （`cap-t` 必须早于 `cap-s`），别靠人记。
 - 题与注都用楷体、都不用灰：灰字在夜间模式会被压成看不清的暗线，而这行是给人读的。
 - **表格一律整表出图**：微信读书会把原生 `table` 的列宽压成等分，四列以上必糊；
-  出图时画布要窄于最窄手机屏（样板书用的是 760×500、字号 30px），缩到屏宽后仍可读。
+  出图时画布要窄于最窄手机屏（样板书用的是 720×304、字号 30px），缩到屏宽后仍可读。
+  画布**四边不留白**——多余的空白缩到屏宽之后就是表格外的一圈空气，没有任何用处。
   表题、表注与图题、图注同一套规矩。
 
 **整页背景（易错项，已犯两次 ❌）**：给某一页铺底色（如版权页主题色）时，
@@ -415,6 +416,46 @@ body   { background: #FDEEED; }
 .copyright { background: #FDEEED; min-height: 30em; }
 ```
 
+### 3.1) 标题装饰线 / 版权页 CIP 版式 / 题记 / 专栏（2026-11-28，对齐《大道》）
+
+**标题带装饰线**（前言、后记、节）：线的颜色与标题同色，线一律用 `border-bottom`——
+伪元素真机不认，`hr` 的左右边距会被处理成不对称，图片线只能做短横做不了通栏。
+
+```css
+.pn-title { text-align: left; color: #8a3b2e; border-bottom: 1px solid #8a3b2e;
+            padding-bottom: 0.18em; margin: 0.6em 0 1em; }
+.sec      { font-size: 1.45em; text-align: left; letter-spacing: 0.08em; color: #8a3b2e;
+            border-bottom: 1px solid #8a3b2e; padding-bottom: 0.3em; margin: 0 0 1em; }
+.sub      { font-size: 1.16em; color: #8a3b2e; margin: 1.7em 0 0.7em; }
+```
+
+- 节标题改居左后与正文同页，顶部留白取 0；**小节不加线**（一页两条通栏线会打架），
+  只跟章标题同色，靠字号降一档分层级。
+- 官方类名照旧叠加（`secondTitle` / `thirdTitle`）：字号可能被锁回官方档位，
+  但颜色、对齐、边框、外边距、字距仍生效——装饰线不依赖字号。
+
+**版权页 CIP 版式**（照《大道》那本的做法）：
+
+- 首行就是 `图书在版编目（CIP）数据`（加粗），**不另设「版权信息」标题**；
+  末尾一条 `hr.cpy-hr` + `版权所有・侵权必究`，与正文其余部分无关。
+- **每行一个 `div.cr-line { font-size: 0.9em; margin: 0 }`**：`div` 不吃 App 的首行缩进，
+  `margin: 0` 让各行紧贴成一块。**别图省事复用 `.flat`**——它是章扉页下推空段用的
+  0.5em 间距，会把 CIP 的每一行都撑开。
+- 书名行前面拉 8em：`.cr-push { font-size: 1em; margin: 8em 0 0 }`。em 的基数是
+  **元素自身字号**，挂在 0.9em 的行上，8em 只剩 7.2em，留白位置会漂。
+- 字段靠**全角空格**对齐（`著　　者：`、`开　　本：787mm×1092mm　1/16`）；
+  半角空格既对不齐，还会被「盘古之白」检查拦下。
+- **不要在外面再包一层 div**：margin 会穿透到包装层，8em 留白整体上移或失效，
+  这类「留白突然不对」的返工已发生过两次。底色靠 `html`/`body`/`body.class` 三处，与外壳无关。
+
+**题记页**：`.epigraph` 里先放 N 个 `.ep-sp` 空段把内容压到页面中部，再依次是
+`.ep-quote`（楷体、居中、1.15em）、`img.ep-rule`、`.ep-name`（楷体、加粗、居中）。
+引文与署名用 **`div` 而非 `p`**（`p` 会被首行缩进顶偏，居中行整体右移约两字）；
+横线图必须 `display:block; margin:0.8em auto 0`——行内 img 的垂直 margin 真机不生效。
+
+**专栏框**：外框 `border: 1px` + 标题 `border-bottom: 1px`，两者与章标题同色。
+框内正文仍用 `p`，保留 App 的首行缩进，与外框外保持一致；标题用 `div`，避开缩进。
+
 ## 三、出书前自检清单
 
 - [ ] **标题（h1/h2/h3）直属 `<body>`，外层没有任何块级包装 div**——包装层会让两行标题间距放大约 2 倍且 CSS 收不回来（2026-11-16 真机探针书实证）；扉页留白用标题自身 `margin`（不影响行距）
@@ -437,6 +478,7 @@ body   { background: #FDEEED; }
       若改用锚点跳转，确认是**同文件内 `#id`**（跨文件点不动）
 - [ ] 表格保留原生 HTML
 - [ ] 全稿无 `flex` / `transform` / `text-shadow` / `small-caps` / 扩展 B 区生僻字
+- [ ] 版权页每行是 `div.cr-line{margin:0}`，字段用**全角空格**对齐，且**没有**外套包装 div
 - [ ] 短分隔线用的是**画进透明 PNG 的图片线**（`hr` + % 边距、连续 `—` 字符均已真机证伪）
 - [ ] 标点符号已对照原书**逐字核对**：全角 `／`(U+FF0F) ≠ 半角 `/`(U+002F)（CIP 著录行用半角）、
   间隔号 `·`(U+00B7) 左右间距不足时改用全宽 `・`(U+30FB)，间隔号/破折号/省略号是重灾区
@@ -451,8 +493,9 @@ body   { background: #FDEEED; }
 - `references/bookstore-matching.md`：**导入书关联书城条目的完整 SOP**（书城字段查询 URL、三轮真机证据、
   已排除项、排查清单），§六 是它的摘要版。
 - **样板书（自测 / 交付前对照用）**：`epub/weread-epub-style-sample-1.0.epub`
-  —— 4 章 / 21 个 xhtml / 约 1.2 万字，含书名页、作者简介、内容简介、版权页、前言、
-  章扉页、节、小节、引文两式、图题与图注、表（截图表）、弹注、通栏线与短分隔线、落款、后记。
+  —— 4 章 / 22 个 xhtml / 约 1.25 万字，含书名页、作者简介、内容简介、版权页（CIP 版式）、
+  题记、前言、章扉页、节、小节、引文两式、图题与图注、表（截图表）、专栏框、弹注、
+  通栏线与短分隔线、落款、后记。
 - **样板书源码**：`epub/src/`（mimetype + META-INF + OEBPS，纯文本，可直接对比写法）、
   `epub/build_sample.py`（装配 + 断言 + 打包，标准库，无依赖）、
   `epub/make_images.py`（一次性出图脚本，产物已入库）。
@@ -466,13 +509,15 @@ body   { background: #FDEEED; }
 | 封面 | `cover.xhtml` | `.cover-c` 包一张 1000×1500 的 JPG（图上只放书名、署名、免责小字） |
 | 书名页 | `titlepage.xhtml` | `.t-name` `.t-sub` `.t-author` `.t-pub` `.t-note` |
 | 作者简介 / 内容简介 | `author.xhtml` `intro.xhtml` | `h2.front-h` + 官方类 `secondTitle`（宋体标题）+ `.bio-p` |
-| 版权页（CIP 风 + 整页底色） | `copyright.xhtml` + `cip-page.css` | `h2.secondTitle` 标题 + `.cr-h` `.cr-p` `.cr-gap` `.book-name` `.cpy-hr` |
+| 版权页（CIP 版式 + 整页底色） | `copyright.xhtml` + `cip-page.css` | `.cip-head` + `.cr-line`（每行一个 div、`margin:0`）+ `.cr-gap` + `.cr-push`（8em 留白）+ `.cpy-hr`；**无标题**，首行直接是编目行 |
+| 题记页 | `epigraph.xhtml` | `.epigraph` + 9 个 `.ep-sp` 空段 + `.ep-quote`（楷体/居中/1.15em）+ `img.ep-rule` + `.ep-name` |
 | 章扉页（两行标题，整页同色） | `ch01.xhtml`–`ch04.xhtml` | `h1.firstTitle` + `.chap-front`（色 `#8a3b2e`）+ `.ch-num` + 4 个 `.flat` 空段下推 |
-| 节 / 小节 | 各 `chNN-sN.xhtml` | `h2.sec` + `secondTitle` / `h3.sub` + `thirdTitle`（标题直属 body） |
-| 前言 / 后记 | `preface.xhtml` `houji.xhtml` | `h1.firstTitle` + 末尾 `.sign`（楷体署名，后记只署名） |
+| 节 / 小节 | 各 `chNN-sN.xhtml` | `h2.sec` + `secondTitle`（1.45em、主题色、下方同色 1px 通栏装饰线）/ `h3.sub` + `thirdTitle`（1.16em、同色，**不带序号**） |
+| 前言 / 后记 | `preface.xhtml` `houji.xhtml` | `h1.pn-title.firstTitle`（居左 + 同色装饰线）+ 末尾 `.sign`（楷体署名，后记只署名） |
+| 专栏框 | `ch01-s3.xhtml` | `.col-box`（1px 同色外框）+ `.col-h`（标题，`border-bottom` 当装饰线）+ `.col-p` |
 | 引文两式 | `ch02-s2.xhtml` | `.quote-kai` / `.quote-kai-bq` + `.quote-src`（楷体、与引文同棕色） |
 | 图题 / 图注 | `ch01-s2.xhtml` `ch03-s1.xhtml` | `.fig-c` + `.cap-t`（图题，楷体黑字居中）+ `.cap-s`（图注，同款再小一号） |
-| 表（整表出图） | `ch03-s1.xhtml` | `.fig-c` + `fig-table.png` + `.cap-t`（表题）+ `.cap-s`（表注） |
+| 表（整表出图） | `ch03-s1.xhtml` | `.fig-c` + `fig-table.png`（720×304，四边零留白）+ `.cap-t`（表题）+ `.cap-s`（表注，前缀只写「注：」） |
 | 弹注角标 | `ch01-s3.xhtml` `ch03-s2.xhtml` | `img.qqreader-footnote` + 注文入 `alt` |
 | 通栏线 / 短分隔线 | `ch03-s2.xhtml` | 裸 `hr`（1px 浅灰）/ `.rule-c` + `rule-center.png`（画布 300×20、线 1px） |
 | 落款 | `preface.xhtml` `houji.xhtml` | `.sign` + `.sign-date`（均楷体） |
@@ -493,6 +538,9 @@ body   { background: #FDEEED; }
 | 「首行缩进 / 行距怎么调」 | 不写 CSS，交给 App 全局设置 |
 | 「加注字角标 / 点注弹出注释框 / 脚注」 | §2b：`<img class="qqreader-footnote" alt="注文…">` + `assets/note-badge-48.png` |
 | 「章扉页 / 版权页 / 落款怎么排」 | `assets/weread-safe.css` 里的 `.chap-front` / `.cr-*` / `.sign*` |
+| 「标题要带那条装饰线 / 标题要主题色」 | `.pn-title`（前言后记）、`.sec`（节）、`.sub`（小节），见 §3.1 |
+| 「加个题记页 / 卷首语」 | `.epigraph` + `.ep-sp` + `.ep-quote` + `.ep-name`，见 §3.1 |
+| 「加个专栏框」 | `.col-box` + `.col-h` + `.col-p`，见 §3.1 |
 
 若用户对效果存疑，提示他：把样板书导入微信读书，翻到第二章 §二 看引文、第三章 §二 看两种线，
 再与本次成品对照即可确认。
