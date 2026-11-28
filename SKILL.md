@@ -27,7 +27,7 @@ description: >
   作者实体名、书城条目匹配、同名条目定向、封面决定匹配、换封面才有推荐值、下架书还能识别吗**、
   **标题间距、讲标题间距、章标题间距、两行标题、标题行距大、标题间距宽**。
 category: 工具
-version: 1.9.3
+version: 1.9.4
 license: CC-BY-4.0
 ---
 
@@ -241,7 +241,9 @@ license: CC-BY-4.0
     **叠加**（P06/P08 = 6 行 + 一块 margin 间距）。想要"明显的大留白"（如《大道》版权页 8em），
     **margin-top 是主要杠杆**，空段只是微调行数。
     但也要克制：样板书版权页一度是「6 空行 + 8em」≈17em，占掉小半屏，读起来像空白页里夹了几行字；
-    收到「3 空行 + 4em」≈8.6em 之后，书名仍然独立成块，整页却能一眼看完。
+    收到「3 空行 + 4em」≈8.6em 之后，书名仍然独立成块，整页却能一眼看完；
+    2026-11-28 再收一档到「2 空行 + 2.5em」≈5em（编目行到书名实测 133px → 90px），
+    再压就糊成一片，5em 是这套版式的底。
   - **✅ 前导空段也正常渲染（P09–P11 探针实证）**：章节文件最开头的连续空段（p×20 / div×20 / p×6）
     真机全部原样保留——历史上"32 个前导空段推不动献词"的失败另有原因，不是被裁。
   - **⚠️ 留白量会被元素字号稀释（2026-11-03 实书复刻对照 R01/R02 vs P06/P08 实证）**：
@@ -445,7 +447,7 @@ body   { background: #FDEEED; }
 - **每行一个 `div.cr-line { font-size: 0.9em; margin: 0 }`**：`div` 不吃 App 的首行缩进，
   `margin: 0` 让各行紧贴成一块。**别图省事复用 `.flat`**——它是章扉页下推空段用的
   0.5em 间距，会把 CIP 的每一行都撑开。
-- 书名行前面拉 **4em**：`.cr-push { font-size: 1em; margin: 4em 0 0 }`（配 3 个空行，合计约 8.6em）。
+- 书名行前面拉 **2.5em**：`.cr-push { font-size: 1em; margin: 2.5em 0 0 }`（配 2 个空行，合计约 5em）。
   em 的基数是**元素自身字号**，挂在 0.9em 的行上，4em 只剩 3.6em，留白位置会漂。
   8em 是《大道》那种大开本的档位，小开本照搬会把整页压成两半。
 - 字段靠**全角空格**对齐（`著　　者：`、`开　　本：787mm×1092mm　1/16`）；
@@ -529,7 +531,7 @@ body   { background: #FDEEED; }
 | 封面 | `cover.xhtml` | `.cover-c` 包一张 1000×1500 的 JPG（图上只放书名、署名、免责小字） |
 | 书名页 | `titlepage.xhtml` | `.t-name` `.t-sub` `.t-author` `.t-pub` `.t-note` |
 | 作者简介 / 内容简介 | `author.xhtml` `intro.xhtml` | `h2.front-h` + 官方类 `secondTitle`（宋体标题）+ `.bio-p` |
-| 版权页（CIP 版式 + 整页底色） | `copyright.xhtml` + `cip-page.css` | `.cip-head` + `.cr-line`（每行一个 div、`margin:0`）+ `.cr-gap` + `.cr-push`（4em 留白）+ `.cpy-hr`；**无标题**，首行直接是编目行 |
+| 版权页（CIP 版式 + 整页底色） | `copyright.xhtml` + `cip-page.css` | `.cip-head` + `.cr-line`（每行一个 div、`margin:0`）+ 2 个 `.cr-gap` + `.cr-push`（2.5em 留白）+ `.cpy-hr`；**无标题**，首行直接是编目行 |
 | 题记页 | `epigraph.xhtml` | `.epigraph`（`text-align:center` 兜底）+ 5 个 `.ep-sp` 空段 + 一句 `.ep-quote`（楷体/居中/1.15em，**逗号后 `<br/>` 断成三行**）；**只有引文**，横线与署名已删（可选类 `.ep-rule` / `.ep-name` 仍在模板里） |
 | 章扉页（两行标题，整页同色） | `ch01.xhtml`–`ch04.xhtml` | `h1.firstTitle` + `.chap-front`（色 `#8a3b2e`）+ `.ch-num` + 4 个 `.flat` 空段下推 |
 | 节 / 小节 | 各 `chNN-sN.xhtml` | `h2.sec` + `secondTitle`（1.45em、主题色、下方同色 1px 通栏装饰线）/ `h3.sub` + `thirdTitle`（1.16em、同色，**不带序号**） |
