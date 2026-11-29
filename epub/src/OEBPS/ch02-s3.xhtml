@@ -33,8 +33,9 @@
 <p>记作<img class="gx" src="images/glyph-m1d.png" alt="M1d，货币需求量"/>表示货币需求。</p>
 
 <h3 class="sub thirdTitle">头顶记号，两套办法</h3>
-<p>组合字符：字母后接&#x0304;（上横线）或&#x0303;（上波浪线），记号跟着字母走，宽度不出字母左右。依赖字体——黑体拉丁没给记号留位置，记号会被甩到字母右上角。</p>
+<p>组合字符：字母后接U+0304（上横线）或U+0303（上波浪线），记号跟着字母走，宽度不出字母左右。依赖字体——黑体拉丁没给记号留位置，记号会被甩到字母右上角。</p>
 <p>CSS上划线：给类名加text-decoration:overline。线永远水平，宽度按行盒走，比字母宽一截。《经济学原理（宏观经济学分册）》整本用这一条，它的样式表里留着一句注释：「由组合macron改回CSS overline」。</p>
+<p>上划线会整体左偏，斜体越斜偏得越多：线只认字宽、从行盒左边缘起画，斜体字母的顶端却是向右探出去的。64px下量过，线左端比字母顶端左出7px、右端又短7px，等于整条线左移0.11em，字越大偏得越多。<strong>挪不了</strong>：CSS没有水平偏移属性；加padding实测不参与画线；letter-spacing只把右端往右延长，左端照旧出头。要贴合就换组合字符。</p>
 <p>同一样东西两种写法：潜在产出<span class="var">Y&#x0304;</span>（组合字符）、<span class="var-bar">Y</span>（上划线）；均衡产出<span class="var">Y&#x0303;</span>（组合字符）。</p>
 <p>怎么选：整本书只有一两种记号、要求绝对稳定，用上划线；记号与上下标密集混排、要求贴合，用组合字符。上波浪线只有组合字符一条路，CSS画不出波浪形的上划线。两种都贴不住时，退回出图。</p>
 
@@ -48,5 +49,26 @@
 <div class="fml-cn">居民储蓄 = 居民收入 − 居民消费</div>
 <div class="fml-cn">国民储蓄 = 居民储蓄 + 政府储蓄</div>
 <p>文字公式挂不了编号：编号进不了文字流，浮在行末会把居中的行顶偏。要编号就改回出图，把编号画进图里。</p>
+
+<h3 class="sub thirdTitle">让阅读器自己排：MathML</h3>
+<p>出图与写字之外还有第三条路：EPUB3标准里内建了MathML，公式写成标签，交给阅读器自己排。它不占图片体积、文字能选中、字号跟着读者走、深色主题下自动反色——图片那几样短处，它一样不沾。</p>
+<p>剩下的问题是微信读书认不认。这件事我给不出真机结论，所以<strong>这一段本身就是探针</strong>，以你真机看到的为准：下面是分式，排出横线与上下两行就是认；字符挤成一行、或者整块留白，就是不认。</p>
+<div class="fml-t">
+<math xmlns="http://www.w3.org/1998/Math/MathML">
+<mi>k</mi><mo>=</mo>
+<mfrac>
+<mn>1</mn>
+<mrow><mn>1</mn><mo>−</mo><mi>c</mi></mrow>
+</mfrac>
+</math>
+</div>
+<p>行内也试一次，顺便看它能不能跟汉字对齐：根号<math><msqrt><mi>x</mi></msqrt></math>与第t期产出<math><msub><mi>Y</mi><mi>t</mi></msub></math>就落在这句话中间。</p>
+<pre>&lt;div class="fml-t"&gt;
+&lt;math xmlns="http://www.w3.org/1998/Math/MathML"&gt;
+&lt;mi&gt;k&lt;/mi&gt;&lt;mo&gt;=&lt;/mo&gt;
+&lt;mfrac&gt;&lt;mn&gt;1&lt;/mn&gt;
+&lt;mrow&gt;&lt;mn&gt;1&lt;/mn&gt;&lt;mo&gt;−&lt;/mo&gt;&lt;mi&gt;c&lt;/mi&gt;&lt;/mrow&gt;
+&lt;/mfrac&gt;&lt;/math&gt;&lt;/div&gt;</pre>
+<p>三条注意。math要带xmlns，缺了整段会被当成未知元素丢掉。显示型加display属性，独立成行；行内不写，跟着句子走。<strong>LaTeX源码本身在EPUB里不成像</strong>——\frac{1}{1−c}在阅读器眼里只是反斜杠、花括号与字母，原样排出来；要让阅读器自己排只能写MathML，用Pandoc的话加--mathml参数，它在编译期把TeX转成MathML。</p>
 </body>
 </html>

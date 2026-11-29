@@ -31,6 +31,14 @@ MUTED = (107, 107, 98)
 FAINT = (138, 138, 138)
 FRAME = (217, 207, 189)
 
+# 封面专用色（2026-11-29 改版）：墨蓝底 + 米白字 + 一点陶土红。
+# 不用正文那套米色纸底——书架上米色封面扎堆，深色封面在缩略图里也认得出。
+COVER_INK_TOP = (0x26, 0x39, 0x4C)
+COVER_INK_BOTTOM = (0x1C, 0x2B, 0x3A)
+COVER_CREAM = (0xF6, 0xF1, 0xE6)
+COVER_CLAY = (0xCF, 0x70, 0x57)
+COVER_SS = 2  # 封面超采样倍数：按 2 倍画再降采样，字边更干净
+
 # (路径, ttc 索引, 说明)。优先宋体；Hiragino 作系统兜底。
 FONT_SERIF_REGULAR = [
     ("/System/Library/Fonts/Supplemental/Songti.ttc", 6),
@@ -202,30 +210,61 @@ def make_glyph(out: Path, base="M", sup="d", sub="1"):
     return path
 
 
+def draw_tracked(draw, cx, cy, text, font, tracking, fill):
+    """以 (cx, cy) 为视觉中心画一行带字距的字。
+
+    字距按 em 比例给；逐字落笔而不是整串 draw.text，Pillow 没有 letter-spacing。
+    居中按首末两字的墨迹边界算，不含字身两侧的空白——字距大时按步进宽居中会偏。
+    """
+    sp = tracking * font.size
+    widths = [font.getlength(ch) for ch in text]
+    left = draw.textbbox((0, 0), text[0], font=font)[0]
+    right = widths[-1] - draw.textbbox((0, 0), text[-1], font=font)[2]
+    total = sum(widths) + sp * (len(text) - 1) - left - right
+    asc, desc = font.getmetrics()
+    x = cx - total / 2 - left
+    y = cy - (asc + desc) / 2
+    for ch, w in zip(text, widths):
+        draw.text((x, y), ch, font=font, fill=fill)
+        x += w + sp
+
+
 def make_cover(out: Path):
-    w, h = 1000, 1500
-    img = Image.new("RGB", (w, h), PAPER)
+    w, h = 1000 * COVER_SS, 1500 * COVER_SS
+    # 底色：上浅下深的竖向渐变，先画 1 像素宽的色带再横向拉满
+    band = Image.new("RGB", (1, h))
+    band.putdata([
+        tuple(int(COVER_INK_TOP[i] + (COVER_INK_BOTTOM[i] - COVER_INK_TOP[i]) * y / (h - 1))
+              for i in range(3))
+        for y in range(h)
+    ])
+    img = band.resize((w, h), Image.BILINEAR).convert("RGBA")
+
+    # 一圈半透明米白细边框
+    frame = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(frame).rectangle([56 * COVER_SS, 56 * COVER_SS,
+                                     w - 57 * COVER_SS, h - 57 * COVER_SS],
+                                    outline=COVER_CREAM + (66,), width=2 * COVER_SS)
+    img = Image.alpha_composite(img, frame)
+
     draw = ImageDraw.Draw(img)
+    cx = w / 2
+    draw_tracked(draw, cx, 585 * COVER_SS, "微信读书",
+                 pick_font(FONT_SERIF_BOLD, 172 * COVER_SS), 0.08, COVER_CREAM)
+    draw_tracked(draw, cx, 786 * COVER_SS, "EPUB样板书",
+                 pick_font(FONT_SERIF_BOLD, 122 * COVER_SS), 0.05, COVER_CREAM)
+    # 书名与署名之间只放一道陶土红短线，不再加副标题和装饰线
+    draw.rectangle([cx - 36 * COVER_SS, 920 * COVER_SS, cx + 36 * COVER_SS - 1, 928 * COVER_SS - 1],
+                   fill=COVER_CLAY)
+    draw_tracked(draw, cx, 1046 * COVER_SS, "大肥鱼",
+                 pick_font(FONT_SERIF_REGULAR, 50 * COVER_SS), 0.22, COVER_CREAM + (219,))
+    draw_tracked(draw, cx, 1368 * COVER_SS, "非官方示例 · 开源项目",
+                 pick_font(FONT_SERIF_REGULAR, 27 * COVER_SS), 0.14, COVER_CREAM + (133,))
 
-    draw.rectangle([48, 48, w - 49, h - 49], outline=FRAME, width=2)
-    draw.rectangle([60, 60, w - 61, h - 61], outline=FRAME, width=1)
-
-    line1 = "微信读书"
-    line2 = "EPUB样板书"
-    f1 = fit_font(draw, line1, FONT_SERIF_BOLD, 470, 104)
-    f2 = fit_font(draw, line2, FONT_SERIF_BOLD, 530, 88)
-    draw.text((w / 2, 520), line1, font=f1, fill=INK, anchor="mm")
-    draw.text((w / 2, 650), line2, font=f2, fill=INK, anchor="mm")
-
-    # 封面只留书名、署名与免责小字：副标题与装饰横线都不留（2026-11-28 按要求去掉）
-    f_author = pick_font(FONT_SERIF_REGULAR, 42)
-    draw.text((w / 2, 1024), "大肥鱼", font=f_author, fill=INK, anchor="mm")
-
-    f_note = pick_font(FONT_SERIF_REGULAR, 24)
-    draw.text((w / 2, 1362), "非官方示例·开源项目", font=f_note, fill=FAINT, anchor="mm")
-
+    img = img.convert("RGB").resize((1000, 1500), Image.LANCZOS)
+    # 书架缩略图读的是 baseline JPEG：不存渐进式、不带 ICC
     path = out / "cover.jpg"
-    img.save(path, "JPEG", quality=88, optimize=True, progressive=True)
+    img.save(path, "JPEG", quality=92, optimize=True, progressive=False)
     return path
 
 

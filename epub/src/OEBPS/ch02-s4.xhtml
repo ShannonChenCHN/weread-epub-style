@@ -22,6 +22,23 @@
 &lt;p class="col-p"&gt;正文段&lt;/p&gt;
 &lt;/div&gt;</pre>
 
+<h3 class="sub thirdTitle">有底色的专栏</h3>
+<p>框也可以不是线，而是一块底色。底色只负责分区，字仍是正文色——这种最省事，深浅两个主题都不出事。色值别自己调，照原书取样，压得越淡越好：底色抢眼，正文就读不进去了。</p>
+<div class="panel panel-peach">
+<div class="panel-h">专栏　底色只负责分区</div>
+<p class="panel-p">浅底配深字，白底主题里干净，夜间主题下微信读书会把底色调暗、字改白，照样读得下去。三个色值照《How Finance Works》取样：桃#FFEAD6、绿#CBDDD7、蓝灰#DBE6EC，一本书里挑一种，别混着用。</p>
+<p class="panel-p">同一个框里不要套第二个框。读者会把它当成表格，一读就乱。</p>
+</div>
+<pre>&lt;div class="panel panel-peach"&gt;
+&lt;div class="panel-h"&gt;专栏　小标题&lt;/div&gt;
+&lt;p class="panel-p"&gt;正文段&lt;/p&gt;
+&lt;/div&gt;</pre>
+<p>另一条路是深底白字，观感更接近原书，但要守一条硬规矩。</p>
+<div class="panel-dark">深底白字：底色与白字的对比度必须 ≥4.5:1</div>
+<p><strong>对比度不够，白字会被强制改掉。</strong>微信读书会按WCAG4.5:1这条线保护可读性：底色与字的对比度低于4.5时，它改写前景色——日间主题下白字变黑字，黑压彩条，设计当场失效。改字色、加!important都没用，被改写的就是颜色本身。《How Finance Works》原书的橙条#F47920只有2.76:1、绿#34A987约2.7:1、蓝灰#7A9BA9约3.0:1，白字全灭。</p>
+<p>修法不是换字色，是<strong>压背景</strong>：保持色相与饱和度，只降明度，二分到对比度刚好过线。橙#C2570A是4.50:1、绿#27856B是4.51:1、蓝#597B8C是4.53:1，白字就留得住。别一口气压到10:1，那是深棕色，离原书很远。真机上量的临界值落在4.46与4.50之间，就是4.5那条线。</p>
+<pre>&lt;div class="panel-dark"&gt;深底白字：对比度必须过4.5:1&lt;/div&gt;</pre>
+
 <h3 class="sub thirdTitle">弹注</h3>
 <p>注文不写进正文，也不做成跳转链接，而是塞进一张小图的替代文本里：读者点角标，阅读器把alt弹出来。角标是一张48px见方的「注」字图，高1em，跟在被注的词后面，不打断句子。</p>
 <p>版本号记在包里<img class="qqreader-footnote" src="images/note.png" alt="唯一标识：content.opf里的dc:identifier，阅读器按它给书建缓存，改了它等于换了一本书。——作者注"/>，改内容时不动它，读者才不会看到旧版。</p>

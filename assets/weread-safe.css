@@ -183,16 +183,28 @@ h4 {
 }
 
 .ep-quote {
+  margin: 4em 0 0;
+}
+
+/* 引文一行一个 div，不用 br：微信读书里行距归 App 的「行距」设置管，
+   同一块里的 br 断行三行之间就是那个行距，字号缩到 1em 也没用——行距不跟着
+   字号走（2026-11-29 第二轮真机反馈）。拆成块之后，块与块之间的空隙等于
+   「行盒高度 + margin」，margin 是我们自己的，才有得调：第 2、3 行各顶一个
+   负 margin 上来。0.45em 是在「行距 1.4 → 1.8」这一档里量的折中：最紧的
+   1.4 档还剩 0.1em 不叠字，最松的 1.8 档能收掉四成。行距被读者调到更紧时
+   这三行会贴近，但不会压字。 */
+.ep-l {
   font-family: "汉仪楷体S", "ETrump KaiTi", "方正仿宋", "FZFSJW--GB1-0",
                "PingFang SC", -apple-system, "SF UI Text", "Lucida Grande",
                STheiti, "Microsoft YaHei", sans-serif;
   text-align: center;
-  /* 字号只能是 1em：行距由 App 的「行距」设置按字号等比放大，1.15em 会让
-     三行引文的行间比正文松出十几像素，看着像空了一行。要醒目靠楷体与字距，
-     不靠字号（2026-11-29 真机反馈）。 */
   font-size: 1em;
   letter-spacing: 0.05em;
-  margin: 4em 0 0;
+  margin: 0;
+}
+
+.ep-pull {
+  margin-top: -0.45em;
 }
 
 /* 可选：题记下方的短横线。行内 img 的垂直 margin 不生效，必须 display:block，
@@ -361,7 +373,14 @@ code {
    比字母宽出一截，与字母之间隔着一道缝。
 
    怎么选：整本只有一两种记号、要绝对稳定 → 上划线；记号与上下标密集混排、
-   要贴合 → 组合字符。真机字体会变，两种都留一条退路。 */
+   要贴合 → 组合字符。真机字体会变，两种都留一条退路。
+
+   上划线会**整体左偏**，斜体越斜偏得越多：64px 下量过，线的左端比字母顶端
+   的墨迹左出 7px、右端又短 7px，等于整条线左移 0.11em。原因是 text-decoration
+   只认字宽，从行盒左边缘起画，而斜体字母的顶端是向右探出去的。
+   **挪不了**：CSS 没有水平偏移属性（text-underline-offset 只管上下）；加
+   padding 实测不参与画线（padding-right 一条线没动）；letter-spacing 只把右端
+   往右延长，左端照旧出头。要贴合就换组合字符，别在这上面耗。 */
 
 .var-bar {
   font-family: "Times New Roman", "Times", serif;
@@ -478,6 +497,48 @@ code {
 /* 框内正文：仍是 p，保留 App 的首行缩进，与框外正文一致 */
 .col-p {
   margin: 0.55em 0;
+}
+
+/* ---- 带底色的专栏（《How Finance Works》式）------------------------------- */
+/* 一层浅底 + 深色字最省事：底色只负责分区，字色仍是正文色，深浅主题都读得下去。
+   底色的取法照原书 PDF 实测，压得很淡——太饱和会抢正文的眼。 */
+
+.panel {
+  margin: 1.2em 0;
+  padding: 0.7em 0.85em 0.2em;
+}
+
+.panel-peach {
+  background-color: #FFEAD6;
+}
+
+.panel-green {
+  background-color: #CBDDD7;
+}
+
+.panel-blue {
+  background-color: #DBE6EC;
+}
+
+.panel-h {
+  font-weight: bold;
+  margin: 0 0 0.5em;
+}
+
+.panel-p {
+  margin: 0.4em 0;
+}
+
+/* 深底白字：底色与白字的对比度必须 ≥4.5:1。低了微信读书会按对比度保护把白字
+   强制改成主题字色（日间变黑、夜间变白），读者看到的是黑字压在彩条上。
+   #F47920 只有 2.76:1，白字全灭；压明度保色相到 #C2570A 才刚过 4.5。
+   深色主题下这块不反色，所以底色别选太亮，白字恒为白字。 */
+.panel-dark {
+  background-color: #C2570A;
+  color: #FFFFFF;
+  margin: 1.2em 0;
+  padding: 0.5em 0.75em;
+  font-weight: bold;
 }
 
 /* ---- 封面 / 书名页 ------------------------------------------------------ */
