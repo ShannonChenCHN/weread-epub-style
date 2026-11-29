@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="zh-CN" lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<title>2.4　框与注</title>
+<link rel="stylesheet" type="text/css" href="style.css"/>
+</head>
+<body>
+<h2 class="sec secondTitle" id="ch02-s4">2.4　框与注</h2>
+<p>三样小东西：一块带框的独立内容、一个点开才看的注、一句跟在词后面的小字注。都能用，都不必引外部脚本。</p>
+
+<h3 class="sub thirdTitle">专栏框</h3>
+<p>整块内容要与正文分开时，外面套一层1px同色边框，标题同色加粗、不带装饰线，段落在框里。全书只用这一种框：框套框会被读成表格。</p>
+<div class="col-box">
+<div class="col-h">专栏　用探针法验证一条写法</div>
+<p class="col-p">做一本只有两页的小书，两页只差一个变量：一页写行距属性，一页不写。导入真机并排翻，行或不行，一眼就有答案，不必在整本书里猜是哪一处改动起了作用。</p>
+<p class="col-p">代价是册数。七十多条结论拆成七十多页，翻起来像编号手册，读不出书的样子——所以探针只回答「能不能用」，组合起来还成不成立，要靠这本样书。</p>
+</div>
+<pre>&lt;div class="col-box"&gt;
+&lt;div class="col-h"&gt;专栏　小标题&lt;/div&gt;
+&lt;p class="col-p"&gt;正文段&lt;/p&gt;
+&lt;/div&gt;</pre>
+
+<h3 class="sub thirdTitle">弹注</h3>
+<p>注文不写进正文，也不做成跳转链接，而是塞进一张小图的替代文本里：读者点角标，阅读器把alt弹出来。角标是一张48px见方的「注」字图，高1em，跟在被注的词后面，不打断句子。</p>
+<p>版本号记在包里<img class="qqreader-footnote" src="images/note.png" alt="唯一标识：content.opf里的dc:identifier，阅读器按它给书建缓存，改了它等于换了一本书。——作者注"/>，改内容时不动它，读者才不会看到旧版。</p>
+<pre>&lt;img class="qqreader-footnote" src="images/note.png" alt="注文写在这里"/&gt;</pre>
+
+<h3 class="sub thirdTitle">行内夹注</h3>
+<p>不需要点击的短注，直接跟在词后面，小一号、灰色，用fn-inline<span class="fn-inline">（像这样，适合三五个字的补充）</span>。它不进注释区，也不占用一屏，但多了会让版面显得碎。</p>
+</body>
+</html>

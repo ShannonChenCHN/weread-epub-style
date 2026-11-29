@@ -20,71 +20,75 @@
       <navLabel><text>版权信息</text></navLabel>
       <content src="copyright.xhtml"/>
     </navPoint>
-    <navPoint id="np-epi" playOrder="4">
+    <navPoint id="np4" playOrder="4">
       <navLabel><text>题记</text></navLabel>
       <content src="epigraph.xhtml"/>
     </navPoint>
-    <navPoint id="np4" playOrder="5">
+    <navPoint id="np5" playOrder="5">
       <navLabel><text>前言</text></navLabel>
       <content src="preface.xhtml"/>
     </navPoint>
-    <navPoint id="np5" playOrder="6">
-      <navLabel><text>第一章　一份手稿的三次变形</text></navLabel>
+    <navPoint id="np6" playOrder="6">
+      <navLabel><text>第一章　骨架</text></navLabel>
       <content src="ch01.xhtml"/>
-      <navPoint id="np6" playOrder="7">
-        <navLabel><text>一、一页纸上的三个阶段</text></navLabel>
+      <navPoint id="np7" playOrder="7">
+        <navLabel><text>1.1　文件与包</text></navLabel>
         <content src="ch01-s1.xhtml"/>
       </navPoint>
-      <navPoint id="np7" playOrder="8">
-        <navLabel><text>二、字号、字距与呼吸</text></navLabel>
+      <navPoint id="np8" playOrder="8">
+        <navLabel><text>1.2　标题与类名</text></navLabel>
         <content src="ch01-s2.xhtml"/>
       </navPoint>
-      <navPoint id="np8" playOrder="9">
-        <navLabel><text>三、清样上的红笔</text></navLabel>
+      <navPoint id="np9" playOrder="9">
+        <navLabel><text>1.3　字号、字距、行距</text></navLabel>
         <content src="ch01-s3.xhtml"/>
       </navPoint>
     </navPoint>
-    <navPoint id="np9" playOrder="10">
-      <navLabel><text>第二章　字、行与留白</text></navLabel>
+    <navPoint id="np10" playOrder="10">
+      <navLabel><text>第二章　版式</text></navLabel>
       <content src="ch02.xhtml"/>
-      <navPoint id="np10" playOrder="11">
-        <navLabel><text>一、一页能装多少字</text></navLabel>
+      <navPoint id="np11" playOrder="11">
+        <navLabel><text>2.1　引文</text></navLabel>
         <content src="ch02-s1.xhtml"/>
       </navPoint>
-      <navPoint id="np11" playOrder="12">
-        <navLabel><text>二、引文的两种姿态</text></navLabel>
+      <navPoint id="np12" playOrder="12">
+        <navLabel><text>2.2　图与表</text></navLabel>
         <content src="ch02-s2.xhtml"/>
       </navPoint>
-      <navPoint id="np-ch02s3" playOrder="13">
-        <navLabel><text>三、公式、变量与式题</text></navLabel>
+      <navPoint id="np13" playOrder="13">
+        <navLabel><text>2.3　公式</text></navLabel>
         <content src="ch02-s3.xhtml"/>
       </navPoint>
+      <navPoint id="np14" playOrder="14">
+        <navLabel><text>2.4　框与注</text></navLabel>
+        <content src="ch02-s4.xhtml"/>
+      </navPoint>
     </navPoint>
-    <navPoint id="np12" playOrder="14">
-      <navLabel><text>第三章　屏幕上的纸</text></navLabel>
+    <navPoint id="np15" playOrder="15">
+      <navLabel><text>第三章　屏幕</text></navLabel>
       <content src="ch03.xhtml"/>
-      <navPoint id="np13" playOrder="15">
-        <navLabel><text>一、重排意味着放弃控制</text></navLabel>
+      <navPoint id="np16" playOrder="16">
+        <navLabel><text>3.1　重排</text></navLabel>
         <content src="ch03-s1.xhtml"/>
       </navPoint>
-      <navPoint id="np14" playOrder="16">
-        <navLabel><text>二、一条线的三种死法</text></navLabel>
+      <navPoint id="np17" playOrder="17">
+        <navLabel><text>3.2　线与底色</text></navLabel>
         <content src="ch03-s2.xhtml"/>
       </navPoint>
     </navPoint>
-    <navPoint id="np15" playOrder="17">
-      <navLabel><text>第四章　把书交出去</text></navLabel>
+    <navPoint id="np18" playOrder="18">
+      <navLabel><text>第四章　交付</text></navLabel>
       <content src="ch04.xhtml"/>
-      <navPoint id="np16" playOrder="18">
-        <navLabel><text>一、打包的顺序</text></navLabel>
+      <navPoint id="np19" playOrder="19">
+        <navLabel><text>4.1　打包</text></navLabel>
         <content src="ch04-s1.xhtml"/>
       </navPoint>
-      <navPoint id="np17" playOrder="19">
-        <navLabel><text>二、尾声：给下一位排字的人</text></navLabel>
+      <navPoint id="np20" playOrder="20">
+        <navLabel><text>4.2　出书前的自检清单</text></navLabel>
         <content src="ch04-s2.xhtml"/>
       </navPoint>
     </navPoint>
-    <navPoint id="np18" playOrder="20">
+    <navPoint id="np21" playOrder="21">
       <navLabel><text>后记</text></navLabel>
       <content src="houji.xhtml"/>
     </navPoint>

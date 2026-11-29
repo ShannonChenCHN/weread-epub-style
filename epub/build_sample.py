@@ -28,8 +28,8 @@ TEMPLATE_CSS = REPO / "assets" / "weread-safe.css"
 BOOK_CSS = OEBPS / "style.css"
 DEFAULT_OUT = ROOT / "weread-epub-style-sample-1.0.epub"
 
-WORD_MIN, WORD_MAX = 12000, 17000
-EXPECT_XHTML, EXPECT_SPINE = 23, 22
+WORD_MIN, WORD_MAX = 6000, 8000
+EXPECT_XHTML, EXPECT_SPINE = 24, 23
 FIXED_TIME = (2026, 11, 28, 0, 0, 0)
 
 CJK = re.compile(r"[\u4e00-\u9fff]")

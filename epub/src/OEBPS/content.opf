@@ -7,13 +7,13 @@
     <meta refines="#creator" property="role" scheme="marc:relators">aut</meta>
     <dc:language>zh-CN</dc:language>
     <dc:publisher>大肥鱼虚拟出版社</dc:publisher>
-    <dc:date>2026-11-28</dc:date>
+    <dc:date>2026-11-29</dc:date>
     <dc:rights>文字与样式表CC BY 4.0；本项目非微信读书官方项目</dc:rights>
-    <dc:description>一本自己做的样书：用四章演示微信读书支持的排版要素，源码与构建脚本同仓，可一条命令重建。</dc:description>
+    <dc:description>一本可以直接导入的样书：四章十三条样式，每条按「规则、示例、用法」排，源码与构建脚本同仓，可一条命令重建。</dc:description>
     <dc:subject>EPUB</dc:subject>
     <dc:subject>排版</dc:subject>
     <dc:subject>微信读书</dc:subject>
-    <meta property="dcterms:modified">2026-11-28T00:00:00Z</meta>
+    <meta property="dcterms:modified">2026-11-29T00:00:00Z</meta>
     <meta name="cover" content="cover-image"/>
   </metadata>
   <manifest>
@@ -44,6 +44,7 @@
     <item id="ch02-s1" href="ch02-s1.xhtml" media-type="application/xhtml+xml"/>
     <item id="ch02-s2" href="ch02-s2.xhtml" media-type="application/xhtml+xml"/>
     <item id="ch02-s3" href="ch02-s3.xhtml" media-type="application/xhtml+xml"/>
+    <item id="ch02-s4" href="ch02-s4.xhtml" media-type="application/xhtml+xml"/>
     <item id="ch03" href="ch03.xhtml" media-type="application/xhtml+xml"/>
     <item id="ch03-s1" href="ch03-s1.xhtml" media-type="application/xhtml+xml"/>
     <item id="ch03-s2" href="ch03-s2.xhtml" media-type="application/xhtml+xml"/>
@@ -68,6 +69,7 @@
     <itemref idref="ch02-s1"/>
     <itemref idref="ch02-s2"/>
     <itemref idref="ch02-s3"/>
+    <itemref idref="ch02-s4"/>
     <itemref idref="ch03"/>
     <itemref idref="ch03-s1"/>
     <itemref idref="ch03-s2"/>
