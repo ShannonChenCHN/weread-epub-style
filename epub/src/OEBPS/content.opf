@@ -28,6 +28,7 @@
     <item id="img-grid" href="images/fig-grid.png" media-type="image/png"/>
     <item id="img-table" href="images/fig-table.png" media-type="image/png"/>
     <item id="img-formula" href="images/fig-formula.png" media-type="image/png"/>
+    <item id="img-glyph" href="images/glyph-m1d.png" media-type="image/png"/>
     <item id="cover" href="cover.xhtml" media-type="application/xhtml+xml"/>
     <item id="titlepage" href="titlepage.xhtml" media-type="application/xhtml+xml"/>
     <item id="author" href="author.xhtml" media-type="application/xhtml+xml"/>

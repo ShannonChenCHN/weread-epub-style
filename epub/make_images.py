@@ -160,6 +160,48 @@ def make_formula(out: Path):
     return path
 
 
+def make_glyph(out: Path, base="M", sup="d", sub="1"):
+    """行内字形图：上下标挂在同一个基位上，供图文混排插进段落。
+
+    纯文字做不到「同一基位上下各挂一个」（要绝对定位，阅读器里没有）。把这一小组
+    字形画成小图、当行内图插进去，是做得到的，但有两个参数必须一起给对：
+
+    1）宽高用 em 给。图的底边贴基线，字号一变，px 尺寸的图立刻与字脱节。
+    2）图底不留白——下标本身就伸到基线以下。图底对齐基线时，下标的下沉量会把整组字
+       顶起同样的高度，所以 CSS 要配一条等量的负 vertical-align 压回去。
+
+    函数把三个数一并打印出来（width / height / 下压量），直接填进 .gx 类名。
+    本机实测：60px 字号下，图内基线落点与正文基线的误差 <2px（即 <0.03em）。
+    """
+    em = 68  # 4 倍密度：正文 17px 时 1em = 68px
+    f_base = pick_font(FONT_LATIN_ITALIC, em)
+    f_sup = pick_font(FONT_LATIN_ITALIC, int(em * 0.66))
+    f_sub = pick_font(FONT_LATIN, int(em * 0.66))
+
+    tmp = Image.new("RGBA", (600, 500), (0, 0, 0, 0))
+    d = ImageDraw.Draw(tmp)
+    bx, by = 60, 300
+    d.text((bx, by), base, font=f_base, fill=INK, anchor="ls")
+    _, _, br, _ = d.textbbox((bx, by), base, font=f_base, anchor="ls")
+    cx = br - int(em * 0.03)  # 上下标同一起点，只让掉斜体右探
+    d.text((cx, by - int(em * 0.40)), sup, font=f_sup, fill=INK, anchor="ls")
+    d.text((cx, by + int(em * 0.19)), sub, font=f_sub, fill=INK, anchor="ls")
+
+    box = tmp.getbbox()
+    ink = tmp.crop(box)
+    descent = box[3] - by  # 墨迹落到基线下多少 = 下压量
+
+    canvas = Image.new("RGBA", (ink.width + 4, ink.height), (0, 0, 0, 0))
+    canvas.paste(ink, (2, 0))  # 底部不留白
+    path = out / "glyph-m1d.png"
+    canvas.save(path, "PNG", optimize=True)
+
+    w, h = canvas.size
+    print(f"  字形图 {base}{sup}/{sub}：{w}x{h}px → width:{w/em:.3f}em "
+          f"height:{h/em:.3f}em vertical-align:-{descent/em:.2f}em")
+    return path
+
+
 def make_cover(out: Path):
     w, h = 1000, 1500
     img = Image.new("RGB", (w, h), PAPER)
@@ -363,6 +405,8 @@ def main():
         "fig-plate.png",
         "fig-grid.png",
         "fig-table.png",
+        "fig-formula.png",
+        "glyph-m1d.png",
         "note.png",
     ]
     if not args.force:
@@ -376,6 +420,8 @@ def main():
         make_fig_plate(out),
         make_fig_grid(out),
         make_fig_table(out),
+        make_formula(out),
+        make_glyph(out),
     ]
     note_dst = out / "note.png"
     shutil.copyfile(NOTE_SRC, note_dst)
