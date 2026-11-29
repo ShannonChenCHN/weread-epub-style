@@ -28,7 +28,7 @@ description: >
   作者实体名、书城条目匹配、同名条目定向、封面决定匹配、换封面才有推荐值、下架书还能识别吗**、
   **标题间距、讲标题间距、章标题间距、两行标题、标题行距大、标题间距宽**。
 category: 工具
-version: 1.12.0
+version: 1.13.0
 license: CC-BY-4.0
 ---
 
@@ -501,28 +501,17 @@ CSS 排不出分数线，真机也没有 flex/grid，靠负边距叠层在读者
   **编号进了图就别再挂「式2.1」式题**：同一串数字出现两次，读者以为有两道式子。
 - 式注仍用 `.cap-s`（只写式注时不必配 `cap-t`）。
 
-**①b 一层分式：用表格拼，不出图**
+**①b 一层分式：写成一行，别借表格**
 
 ```html
-<table class="fx">
-<tr><td class="fx-l" rowspan="2"><span class="var">k</span> =</td><td class="fx-n">1</td></tr>
-<tr><td class="fx-d">1 − <span class="var">c</span></td></tr>
-</table>
+<div class="fml-t"><span class="var">k</span> = 1 / (1 − <span class="var">c</span>)</div>
+<div class="cap-s">注：与上图同一道支出乘数，一个出图、一个写成一行。</div>
 ```
 
-```css
-.fx   { font-size: 1em; border-collapse: collapse; margin: 0.9em auto; }
-.fx-l { border: 0; padding: 0 0.55em 0 0; text-align: right; vertical-align: middle; }
-.fx-n { border: 0; padding: 0 0 0.12em; text-align: center; }
-.fx-d { border: 0; border-top: 1px solid #2b2a26; padding: 0.12em 0 0; text-align: center; }
-```
-
-- 分数线不是 CSS 属性，但**表格有边框**：分子一行、分母一行、等号那格 `rowspan="2"`，分母格的上边框就是分数线。
-- 比出图多出三样：可复制、可搜索、字号跟读者走，深色主题下自动反色——这三样决定它值不值得拼。
-- **能力边界：只拼得动一层叠层。** 分式套分式、根号罩住整个分式、求和号带上限，格子排不出那种几何，老实出图。
-- 四个类名**各自复位**，不要写 `.fx td` 这类后代选择器：全局 `td` 带 `1px` 灰框与内边距，公式表一个都不能留；
-  模板的 `table { font-size: 0.85em }` 也要在 `.fx` 里拉回 `1em`。
-- 居中靠 `margin: 0.9em auto`：表格是块级元素，父级 `text-align: center` 管不到它。
+- **不要用表格边框拼分数线**（`.fx` 那套已于 v1.13.0 从模板删除）：微信读书会把表格整套重排——全局 `td` 的 1px 灰框与内边距、`table` 的 0.85em 字号，再加 App 自己的行距，三者一起把分子分母从那条边框上推开。四个格子逐个复位也只是碰运气，读者调一次字号又得重算。**表格只给数据用**，数据表仍旧整表出图。
+- **LaTeX 源码在 EPUB 里没有意义**：正文是 XHTML，`\frac{1}{1-c}` 只会被当普通字符原样排出来。要让阅读器自己排公式，标准做法是 MathML（`<math>` + `<mfrac>`）；微信读书认不认它，样书里没有实测结论，不写进正稿。
+- 斜杠写法同样是「活字」：可复制、可搜索、字号跟读者走、深色主题下自动反色——这是它值得写的原因。
+- **界线按宽定，不按层定**：一行放得下就写一行；式子一长就宽过版心，一折行谁也读不懂，这时出图。叠层数仍按上面的 ① 判。
 
 
 **② 变量名：衬线拉丁 + 斜体**
@@ -602,7 +591,7 @@ CSS 排不出分数线，真机也没有 flex/grid，靠负边距叠层在读者
 ## 三、出书前自检清单
 
 - [ ] **标题（h1/h2/h3）直属 `<body>`，外层没有任何块级包装 div**——包装层会让两行标题间距放大约 2 倍且 CSS 收不回来（2026-11-16 真机探针书实证）；扉页留白用标题自身 `margin`（不影响行距）
-- [ ] **一层分式优先拼表格（`.fx`），两层以上或有根号 / 求和才出图**；行内上下标同基位优先 `<sub>`/`<sup>` 并排，实在不行才用行内字形图 `img.gx`
+- [ ] **一层分式写成一行（`.fml-t` + 斜杠括号），绝不拿表格拼分数线（`.fx` 已删）**；两层以上或有根号 / 求和才出图；行内上下标同基位优先 `<sub>`/`<sup>` 并排，实在不行才用行内字形图 `img.gx`
 - [ ] **公式有叠层（分式 / 根号 / 求和）一律出图**：720 宽透明底、变量斜体、**编号画在图内右缘**（不再另挂「式2.1」式题，式注用 `.cap-s`）；变量用 `.var`（衬线拉丁 + 斜体），头顶记号接组合字符 `&#x0304;` / `&#x0303;` 或用 `.var-bar` 上划线
 - [ ] 样式全是扁平单类名，**没有任何内联 `style` 属性**
 - [ ] `font-family` / `color` 等 CSS 声明**冒号后都留了空格**（写了 `font-family:"…"` 无空格会被微信读书解析器**整条丢弃** → 楷体回退黑体，静默失败；2026-11-01 真机验证。**随附 `weread-safe.css` 已正确；本文件 §1/§2 配方此前漏空格已于同日修正**）
@@ -662,7 +651,7 @@ CSS 排不出分数线，真机也没有 flex/grid，靠负边距叠层在读者
 | 书名页 | `titlepage.xhtml` | `.t-name` `.t-sub` `.t-author` `.t-pub` `.t-note` |
 | 作者简介 / 内容简介 | `author.xhtml` `intro.xhtml` | `h2.front-h` + 官方类 `secondTitle`（宋体标题）+ `.bio-p` |
 | 版权页（CIP 版式 + 整页底色） | `copyright.xhtml` + `cip-page.css` | `.cip-head` + `.cr-line`（每行一个 div、`margin:0`）+ 2 个 `.cr-gap` + `.cr-push`（2.5em 留白）+ `.cpy-hr`；**无标题**，首行直接是编目行 |
-| 题记页 | `epigraph.xhtml` | `.epigraph`（`text-align:center` 兜底）+ 5 个 `.ep-sp` 空段 + 一句 `.ep-quote`（楷体/居中/1.15em，**逗号后 `<br/>` 断成三行**）；**只有引文**，横线与署名已删（可选类 `.ep-rule` / `.ep-name` 仍在模板里） |
+| 题记页 | `epigraph.xhtml` | `.epigraph`（`text-align:center` 兜底）+ 5 个 `.ep-sp` 空段 + 一句 `.ep-quote`（楷体/居中/**1em**——字号一大，App 的行距会把三行撑开；**逗号后 `<br/>` 断成三行**）；**只有引文**，横线与署名已删（可选类 `.ep-rule` / `.ep-name` 仍在模板里） |
 | 章扉页（两行标题，整页同色） | `ch01.xhtml`–`ch04.xhtml` | `h1.firstTitle` + `.chap-front`（色 `#8a3b2e`）+ `.ch-num` + 4 个 `.flat` 空段下推 |
 | 节 / 小节 | 各 `chNN-sN.xhtml` | `h2.sec` + `secondTitle`（1.45em、主题色、下方同色 1px 通栏装饰线）/ `h3.sub` + `thirdTitle`（1.16em、同色，**不带序号**） |
 | 前言 / 后记 | `preface.xhtml` `houji.xhtml` | `h1.pn-title.firstTitle`（居左 + 同色装饰线）+ 末尾 `.sign`（楷体署名，后记只署名） |
@@ -671,7 +660,7 @@ CSS 排不出分数线，真机也没有 flex/grid，靠负边距叠层在读者
 | 图题 / 图注 | `ch01-s2.xhtml` `ch03-s1.xhtml` | `.fig-c` + `.cap-t`（图题，楷体黑字居中）+ `.cap-s`（图注，同款再小一号） |
 | 表（整表出图） | `ch03-s1.xhtml` | `.fig-c` + `fig-table.png`（720×304，四边零留白）+ `.cap-t`（表题）+ `.cap-s`（表注，前缀只写「注：」） |
 | 公式（有叠层，出图） | `ch02-s3.xhtml` | `.fig-c` + `fig-formula.png`（720 宽透明底，公式居中、**编号（2.1）画在图内右缘**）+ 仅 `.cap-s` 式注（不挂式题） |
-| 分式（一层，拼表格） | `ch02-s3.xhtml` | 表格 `.fx` + `.fx-l` / `.fx-n` / `.fx-d`：分母格 `border-top` 当分数线，不出图 |
+| 分式（一层，写成一行） | `ch02-s3.xhtml` | `.fml-t` + 斜杠括号（`k = 1 / (1 − c)`），**不用表格拼分数线** |
 | 变量名 / 上下标 | `ch02-s3.xhtml` | `.var`（衬线拉丁 + 斜体）+ `<sub>` / `<sup>`（0.75em）；**双上下标先下标后上标**（`M`+`<sub>1</sub>`+`<sup>d</sup>`） |
 | 上下标同基位（行内图，备选） | `ch02-s3.xhtml` | `img.gx` + `glyph-m1d.png`：宽高用 em、`vertical-align` 负值压回基线 |
 | 头顶记号（两种做法对比） | `ch02-s3.xhtml` | 组合字符 `.var` + `&#x0304;` / `&#x0303;`；CSS 上划线 `.var-bar`——两行并排放着看差别 |
