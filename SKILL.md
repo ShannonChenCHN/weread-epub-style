@@ -28,7 +28,7 @@ description: >
   作者实体名、书城条目匹配、同名条目定向、封面决定匹配、换封面才有推荐值、下架书还能识别吗**、
   **标题间距、讲标题间距、章标题间距、两行标题、标题行距大、标题间距宽**。
 category: 工具
-version: 2.3.0
+version: 2.3.1
 license: CC-BY-4.0
 ---
 
@@ -452,6 +452,9 @@ body   { background: #FDEEED; }
 
 - 首行就是 `图书在版编目（CIP）数据`（加粗），**不另设「版权信息」标题**；
   末尾一条 `hr.cpy-hr` + `版权所有・侵权必究`，与正文其余部分无关。
+  `.cpy-hr` 是 `margin:0`（v2.3.1 起，原 `1.2em 0`）：上下都是 `margin:0` 的 `.cr-line`，
+  线的上下只剩行盒自带的行间距（本地实测：墨迹到线各 10px 左右）；再要拉开就只改这一处，
+  别去加空行——一个 `.cr-gap` 就是整整一行。
 - **每行一个 `div.cr-line { font-size: 0.9em; margin: 0 }`**：`div` 不吃 App 的首行缩进，
   `margin: 0` 让各行紧贴成一块。**别图省事复用 `.flat`**——它是章扉页下推空段用的
   0.5em 间距，会把 CIP 的每一行都撑开。
@@ -718,7 +721,7 @@ CSS 排不出分数线，真机也没有 flex/grid，靠负边距叠层在读者
 | 封面 | `cover.xhtml` | `.cover-c` 包一张 1000×1500 的 JPG（图上只放书名、署名、免责小字） |
 | 书名页 | `titlepage.xhtml` | `.t-name` `.t-sub` `.t-author` `.t-pub` `.t-note` |
 | 作者简介 / 内容简介 | `author.xhtml` `intro.xhtml` | `h2.front-h` + 官方类 `secondTitle`（宋体标题）+ `.bio-p` |
-| 版权页（CIP 版式 + 整页底色） | `copyright.xhtml` + `cip-page.css` | `.cip-head` + `.cr-line`（每行一个 div、`margin:0`）+ 2 个 `.cr-gap` + `.cr-push`（2.5em 留白）+ `.cpy-hr`；**无标题**，首行直接是编目行 |
+| 版权页（CIP 版式 + 整页底色） | `copyright.xhtml` + `cip-page.css` | `.cip-head` + `.cr-line`（每行一个 div、`margin:0`）+ 2 个 `.cr-gap` + `.cr-push`（2.5em 留白）+ `.cpy-hr`（1px 纯黑、`margin:0`，上下只吃行盒行距）；**无标题**，首行直接是编目行 |
 | 题记页 | `epigraph.xhtml` | `.epigraph`（`text-align:center` 兜底，不写百分比）+ **8 个 `.ep-sp` 空段**（`margin:0`，一段一行）+ `.ep-quote{margin:5em 0 0}` + 里面**一行一个 `.ep-l`**（`margin:0.5em 0`）——整套抄《经济学原理》献词页，实测首行墨迹 344px、行间 24.5px 与参考页完全一致（v2.3.0）；**只有引文**，横线与署名已删（可选类 `.ep-rule` / `.ep-name` 仍在模板里） |
 | 章扉页（两行标题，整页同色） | `ch01.xhtml`–`ch04.xhtml` | `h1.firstTitle` + `.chap-front`（色 `#8a3b2e`）+ `.ch-num` + 4 个 `.flat` 空段下推 |
 | 节 / 小节 | 各 `chNN-sN.xhtml` | `h2.sec` + `secondTitle`（1.45em、主题色、下方同色 1px 通栏装饰线）/ `h3.sub` + `thirdTitle`（1.16em、同色，**不带序号**） |
