@@ -28,7 +28,7 @@ description: >
   作者实体名、书城条目匹配、同名条目定向、封面决定匹配、换封面才有推荐值、下架书还能识别吗**、
   **标题间距、讲标题间距、章标题间距、两行标题、标题行距大、标题间距宽**。
 category: 工具
-version: 2.2.0
+version: 2.3.0
 license: CC-BY-4.0
 ---
 
@@ -463,36 +463,45 @@ body   { background: #FDEEED; }
 - **不要在外面再包一层 div**：margin 会穿透到包装层，留白整体上移或失效，
   这类「留白突然不对」的返工已发生过两次。底色靠 `html`/`body`/`body.class` 三处，与外壳无关。
 
-**题记页**：`.epigraph` 里先放几个 `.ep-sp` 空段把引文推到页面中部偏上，再放
-`.ep-quote`（只负责 `margin: 4em 0 0` 把它压下来），里面**一行一个 `.ep-l`**。
+**题记页**：`.epigraph` 里先放 **8 个 `.ep-sp` 空段**，再放 `.ep-quote`（只负责
+`margin: 5em 0 0` 把引文再压下来），里面**一行一个 `.ep-l`**。
 引文用 **`div` 而非 `p`**（`p` 会被首行缩进顶偏，居中行整体右移约两字）。样板书这一页
 **只放引文**，不排横线、不排署名——一句话被三道元素（引文 / 横线 / 署名）切成三段，
 留白和节奏都不如单独一句干净。
 
 ```html
+<div class="epigraph">
+<p class="ep-sp">　</p>   <!-- ×8，一个空段正好一行 -->
 <div class="ep-quote">
 <div class="ep-l">排版不是把字排整齐，</div>
-<div class="ep-l ep-pull">而是把作者的意思，</div>
-<div class="ep-l ep-pull">翻译成读者愿意读下去的样子。</div>
+<div class="ep-l">而是把作者的意思，</div>
+<div class="ep-l">翻译成读者愿意读下去的样子。</div>
+</div>
 </div>
 ```
 
 ```css
-.ep-quote { margin: 4em 0 0; }
-.ep-l   { font-size: 1em; letter-spacing: 0.05em; text-align: center;
-          font-family: "汉仪楷体S", "ETrump KaiTi", "PingFang SC", sans-serif; margin: 0; }
-.ep-pull { margin-top: -0.25em; }
+.epigraph { text-align: center; }             /* 不要再写 margin-top 百分比 */
+.ep-sp    { font-size: 1em; margin: 0; }      /* 空段自带 margin 会一段不止一行 */
+.ep-quote { margin: 5em 0 0; }
+.ep-l     { font-size: 1em; letter-spacing: 0.05em; text-align: center;
+            font-family: "汉仪楷体S", "ETrump KaiTi", "PingFang SC", sans-serif;
+            margin: 0.5em 0; }
 ```
 
 - 引文按**逗号断行**，一行一个分句，逗号留在行尾。
 - **别用 `<br/>` 断行**（v1.13.0 之前的写法）：行距归 App 的「行距」设置管，同一块里
   的 `<br/>` 断出的三行之间就是那个行距，**把字号从 1.15em 缩到 1em 也没用**（真机试过两轮）。
-- **拆成一个 div 一行，再用负 margin 往前顶**：块与块之间的空隙 = 行盒高度 + margin，
-  margin 是自己的，才动得了。**只比默认行距紧一点就够**——
-  `-0.45em` 真机上三行贴到一起（当天回退），`-0.25em` 才合适。
-  本地实测（模拟 32px 绝对行距、16px 字）：行间 17px（不压）→ 12.5px（-0.25em）→ 9px（-0.45em）。
-  再要动就按 0.1em 一档走，一次只改这一个数。
-- 位置由上面 `.ep-sp` 的个数决定，断行后不必重调（样板书仍是 5 段）。
+- **拆成一个 div 一行，再给 0.5em 的正 margin**：块间空隙 = 行盒高度 + margin，margin
+  是自己的才动得了。0.5em 直接抄《经济学原理（宏观经济学分册）》献词页的 `p{margin:.5em 0}`
+  ——那一页是被认可的样子，别自作聪明上负 margin（`-0.45em` 三行贴死、`-0.25em` 仍偏紧，
+  两版都真机回退过）。
+- **纵向位置也别用百分比**：纵向 margin 的百分比参照的是**宽度**，换屏就跑。用「空段行数
+  × 一行」加一个固定 `em` 两段式——`8 行 + 5em`，与参考书 `8 个 div.flat + .ded-top{5em}`
+  逐项对齐。
+- 本地复核（模拟 32px 绝对行距、16px 字、760px 视口截图 + 逐行扫墨迹）：参考书献词页首行
+  墨迹在 344.0px、行间 24.5px；本条配方改完同样是 **344.0px / 24.5px**，两条一模一样。
+- 要更松就往 `.ep-l` 的 margin 走（0.6 / 0.7em），一次一档；`.ep-sp` 的个数只管位置。
 
 要加横线与署名时，`.ep-rule` + `.ep-name` 两个可选类还在模板里，注意两点：
 
@@ -686,7 +695,7 @@ CSS 排不出分数线，真机也没有 flex/grid，靠负边距叠层在读者
 - `references/bookstore-matching.md`：**导入书关联书城条目的完整 SOP**（书城字段查询 URL、三轮真机证据、
   已排除项、排查清单），§六 是它的摘要版。
 - **样板书（自测 / 交付前对照用）**：`epub/weread-epub-style-sample-1.0.epub`
-  —— 4 章 / 24 个 xhtml / 约 0.77 万字 / 86 条规则（v2.0.0 起按「规则 → 示例 → 用法」重排，
+  —— 4 章 / 24 个 xhtml / 约 0.77 万字 / 85 条规则（v2.0.0 起按「规则 → 示例 → 用法」重排，
   每条样式一屏可查）。含书名页、作者简介、内容简介、版权页（CIP 版式）、题记、前言、
   章扉页、节、小节、引文两式、图题与图注、表（截图表）、公式五式、专栏框、弹注、
   通栏线与短分隔线、自检清单、落款、后记。
@@ -710,7 +719,7 @@ CSS 排不出分数线，真机也没有 flex/grid，靠负边距叠层在读者
 | 书名页 | `titlepage.xhtml` | `.t-name` `.t-sub` `.t-author` `.t-pub` `.t-note` |
 | 作者简介 / 内容简介 | `author.xhtml` `intro.xhtml` | `h2.front-h` + 官方类 `secondTitle`（宋体标题）+ `.bio-p` |
 | 版权页（CIP 版式 + 整页底色） | `copyright.xhtml` + `cip-page.css` | `.cip-head` + `.cr-line`（每行一个 div、`margin:0`）+ 2 个 `.cr-gap` + `.cr-push`（2.5em 留白）+ `.cpy-hr`；**无标题**，首行直接是编目行 |
-| 题记页 | `epigraph.xhtml` | `.epigraph`（`text-align:center` 兜底）+ 5 个 `.ep-sp` 空段 + `.ep-quote` 里**一行一个 `.ep-l`**，第 2、3 行加 `.ep-pull`（`margin-top:-0.25em`）往前顶——`<br/>` 断行调不动行距（v2.1.0）；**只有引文**，横线与署名已删（可选类 `.ep-rule` / `.ep-name` 仍在模板里） |
+| 题记页 | `epigraph.xhtml` | `.epigraph`（`text-align:center` 兜底，不写百分比）+ **8 个 `.ep-sp` 空段**（`margin:0`，一段一行）+ `.ep-quote{margin:5em 0 0}` + 里面**一行一个 `.ep-l`**（`margin:0.5em 0`）——整套抄《经济学原理》献词页，实测首行墨迹 344px、行间 24.5px 与参考页完全一致（v2.3.0）；**只有引文**，横线与署名已删（可选类 `.ep-rule` / `.ep-name` 仍在模板里） |
 | 章扉页（两行标题，整页同色） | `ch01.xhtml`–`ch04.xhtml` | `h1.firstTitle` + `.chap-front`（色 `#8a3b2e`）+ `.ch-num` + 4 个 `.flat` 空段下推 |
 | 节 / 小节 | 各 `chNN-sN.xhtml` | `h2.sec` + `secondTitle`（1.45em、主题色、下方同色 1px 通栏装饰线）/ `h3.sub` + `thirdTitle`（1.16em、同色，**不带序号**） |
 | 前言 / 后记 | `preface.xhtml` `houji.xhtml` | `h1.pn-title.firstTitle`（居左 + 同色装饰线）+ 末尾 `.sign`（楷体署名，后记只署名） |

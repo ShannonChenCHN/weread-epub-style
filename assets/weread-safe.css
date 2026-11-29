@@ -165,35 +165,40 @@ h4 {
 }
 
 /* ---- 题记页 ------------------------------------------------------------- */
-/* 结构：一堆 .ep-sp 空段把引文推到页面三分之一处，再放一句楷体居中的引文。
+/* 结构：一堆 .ep-sp 空段把引文推下来，再放一句楷体居中的引文。
+   纵向位置与行间全部对齐《经济学原理（宏观经济学分册）》的献词页
+   （dedication.xhtml：8 个 div.flat 空段 + .ded-top{margin-top:5em}
+   + p{margin:.5em 0} 的三行引文），2026-11-29 按用户要求照它改：
+   - 空段 margin 清零，一个空段正好一行，个数就是行数（不要用百分比下推：
+     纵向百分比参照的是宽度，屏幕一换位置就跑）；
+   - 引文首行再下推 5em（同 .ded-top）；
+   - 行间用正 margin 0.5em（同参考书 p 的默认 margin），不用负 margin。
    题记页**只留引文**，不排短横线、不排署名（2026-11-28 按要求去掉）；
    下面 .ep-rule / .ep-name 两件是可选部件，别的书要用横线和署名时再加。 */
 
 /* 父级 text-align:center 是给「题记里塞了行内元素」准备的兜底（比如横线图）：
    阅读器一旦不认 img 的 display:block，margin:auto 立刻失效、图落左。 */
 .epigraph {
-  margin-top: 10%;
   text-align: center;
 }
 
-/* 空段下推：每段正好一行，行间不留额外空隙 */
+/* 空段下推：每段正好一行 */
 .ep-sp {
   font-size: 1em;
-  margin: 0 0 0.35em;
+  margin: 0;
 }
 
 .ep-quote {
-  margin: 4em 0 0;
+  margin: 5em 0 0;
 }
 
 /* 引文一行一个 div，不用 br：微信读书里行距归 App 的「行距」设置管，
    同一块里的 br 断行三行之间就是那个行距，字号缩到 1em 也没用——行距不跟着
    字号走（2026-11-29 真机反馈）。拆成块之后，块与块之间的空隙等于
-   「行盒高度 + margin」，margin 是我们自己的，才有得调：第 2、3 行各顶一个
-   负 margin 上来。
-   数值调过两轮：-0.45em 真机上三行贴得太近（2026-11-29 当天回退），收到
-   -0.25em。这个数是「只比默认行距紧一点」的量，读者把行距调到最紧也不会叠字。
-   再要动就按 0.1em 一档走，一次只改这一个数。 */
+   「行盒高度 + margin」，margin 是我们自己的，才有得调。
+   现在是正 0.5em，与《经济学原理》献词页 p 的默认 margin 一致，别再上负 margin：
+   -0.45em 三行贴死、-0.25em 仍然偏紧（都真机回退过），0.5em 才对得上参考书。
+   要更松就往 0.6/0.7em 走，一次一档。 */
 .ep-l {
   font-family: "汉仪楷体S", "ETrump KaiTi", "方正仿宋", "FZFSJW--GB1-0",
                "PingFang SC", -apple-system, "SF UI Text", "Lucida Grande",
@@ -201,11 +206,7 @@ h4 {
   text-align: center;
   font-size: 1em;
   letter-spacing: 0.05em;
-  margin: 0;
-}
-
-.ep-pull {
-  margin-top: -0.25em;
+  margin: 0.5em 0;
 }
 
 /* 可选：题记下方的短横线。行内 img 的垂直 margin 不生效，必须 display:block，

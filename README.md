@@ -55,7 +55,7 @@ This repo documents, with **real-device testing**, which EPUB/CSS features actua
 
 **作为人工规则手册**：直接读 `SKILL.md`；要生成 CSS 就从 `assets/weread-safe.css` 抄起，别从零写。
 
-**只想要 CSS 模板**：`assets/weread-safe.css` 就是完整模板，含章扉页、版权页、题记、专栏（描边与带底色两式）、图注、引文、落款等 86 条扁平类名规则；`epub/src/OEBPS/style.css` 是它在样板书里的逐字节副本（构建脚本会断言两者一致）。
+**只想要 CSS 模板**：`assets/weread-safe.css` 就是完整模板，含章扉页、版权页、题记、专栏（描边与带底色两式）、图注、引文、落款等 85 条扁平类名规则；`epub/src/OEBPS/style.css` 是它在样板书里的逐字节副本（构建脚本会断言两者一致）。
 
 **想重建样板书**：
 
