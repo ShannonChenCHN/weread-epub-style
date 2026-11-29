@@ -25,10 +25,10 @@
 <h3 class="sub thirdTitle">变量斜体，上下标跟着斜</h3>
 <p>变量用衬线拉丁加斜体，函数名、单位、数字一律正体——斜体的d是微分符号，正体的d是词首字母。上下标写在var里面再套sub或sup，字号由模板压到0.75em，不必再叠类名。</p>
 <p>行内：产出<span class="var">Y</span>、消费<span class="var">C</span>、第t期产出<span class="var">Y</span><sub><span class="var">t</span></sub>、预期价格<span class="var">P</span><sup><span class="var">e</span></sup>。</p>
-<p>上下标同时出现时，CSS做不到「同一基位上下各挂一个」，只能并排：先写<strong>下</strong>标、再写<strong>上</strong>标，如上标写在前，会被推到左边，读成「M后跟一个下标」。次序别反。</p>
-<p>物价水平为1时的货币需求：<span class="var">M</span><sub>1</sub><sup><span class="var">d</span></sup>。</p>
+<p>上下标同时出现时，CSS做不到「同一基位上下各挂一个」，只能并排写。次序取<strong>先上后下</strong>：斜体字母顶端向右探出，上标紧跟其后正好接住；下标落在后面，与字母底端对齐，两者横向更接近。反过来写，上标被推到最右，与下标错开一截。</p>
+<p>物价水平为1时的货币需求：<span class="var">M</span><sup><span class="var">d</span></sup><sub>1</sub>。</p>
 <pre>&lt;span class="var"&gt;Y&lt;/span&gt;&lt;sub&gt;&lt;span class="var"&gt;t&lt;/span&gt;&lt;/sub&gt;
-&lt;span class="var"&gt;M&lt;/span&gt;&lt;sub&gt;1&lt;/sub&gt;&lt;sup&gt;&lt;span class="var"&gt;d&lt;/span&gt;&lt;/sup&gt;</pre>
+&lt;span class="var"&gt;M&lt;/span&gt;&lt;sup&gt;&lt;span class="var"&gt;d&lt;/span&gt;&lt;/sup&gt;&lt;sub&gt;1&lt;/sub&gt;</pre>
 <p>并排还是不够整齐时，把这一小组字形画成小图当行内图插进段落：宽高用em、vertical-align补一个负的下压量，字浮起来的问题就没了。代价是图不认文字，复制不走，深色主题不反色。</p>
 <p>记作<img class="gx" src="images/glyph-m1d.png" alt="M1d，货币需求量"/>表示货币需求。</p>
 

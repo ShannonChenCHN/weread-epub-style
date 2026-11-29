@@ -34,16 +34,16 @@
 &lt;p class="panel-p"&gt;正文段&lt;/p&gt;
 &lt;/div&gt;</pre>
 <p>另一条路是<strong>彩色条压白字，下面接一块同色系的浅底</strong>——原书的专栏就是这两段拼起来的，观感比描边框更接近纸书。</p>
+<div class="panel-green">
 <div class="bar-green">专栏　彩色条压白字，下面接同色浅底</div>
-<div class="panel panel-green panel-flush">
-<p class="panel-p">条与底要贴住：条只留上边距，底只留下边距，中间一旦有缝，读者就把它读成两个东西。底色取同色系浅一档，绿条配绿底、橙条配橙底，不要串色。</p>
-<p class="panel-p">这一块底是#CBDDD7，那条是它压深到4.51:1的结果。压深的原因见下一段——不压，白字就留不住。</p>
+<p class="panel-in-p">条和底必须装进同一个外层div里：本地浏览器把两个相邻div排得严丝合缝，真机上微信读书却会往块间注一层间距，缝里露出页面底色，读者就把它读成两个东西。合成一块之后，缝里露出的还是浅底，看不出接缝。</p>
+<p class="panel-in-p">底色取同色系浅一档，绿条配绿底、橙条配橙底，不要串色。这一块底是#CBDDD7，那条是它压深到4.51:1的结果。压深的原因见下一段——不压，白字就留不住。</p>
 </div>
 <p><strong>对比度不够，白字会被强制改掉。</strong>微信读书会按WCAG4.5:1这条线保护可读性：底色与字的对比度低于4.5时，它改写前景色——日间主题下白字变黑字，黑压彩条，设计当场失效。改字色、加!important都没用，被改写的就是颜色本身。《How Finance Works》原书的橙条#F47920只有2.76:1、绿#34A987约2.7:1、蓝灰#7A9BA9约3.0:1，白字全灭。</p>
 <p>修法不是换字色，是<strong>压背景</strong>：保持色相与饱和度，只降明度，二分到对比度刚好过线。橙#C2570A是4.50:1、绿#27856B是4.51:1、蓝#597B8C是4.53:1，白字就留得住。别一口气压到10:1，那是深棕色，离原书很远。真机上量的临界值落在4.46与4.50之间，就是4.5那条线。</p>
-<pre>&lt;div class="bar-green"&gt;专栏　小标题压白字&lt;/div&gt;
-&lt;div class="panel panel-green panel-flush"&gt;
-&lt;p class="panel-p"&gt;正文段&lt;/p&gt;
+<pre>&lt;div class="panel-green"&gt;
+&lt;div class="bar-green"&gt;专栏　小标题压白字&lt;/div&gt;
+&lt;p class="panel-in-p"&gt;正文段&lt;/p&gt;
 &lt;/div&gt;</pre>
 
 <h3 class="sub thirdTitle">弹注</h3>

@@ -182,14 +182,16 @@ h4 {
   text-align: center;
 }
 
-/* 空段下推：每段正好一行 */
+/* 空段下推：**div** 空段，一个正好一行（与参考书 div.flat 同结构；p 空段在真机上
+   也算一行——2026-11-03 单变量探针 P02=P04——但参考书既然用 div，照抄就好） */
 .ep-sp {
   font-size: 1em;
   margin: 0;
 }
 
+/* 外层只做居中兜底的容器，不承担间距；下推量挂在第一行自己身上（同 .ded-top） */
 .ep-quote {
-  margin: 5em 0 0;
+  margin: 0;
 }
 
 /* 引文一行一个 div，不用 br：微信读书里行距归 App 的「行距」设置管，
@@ -207,6 +209,13 @@ h4 {
   font-size: 1em;
   letter-spacing: 0.05em;
   margin: 0.5em 0;
+}
+
+/* 第一行的下推量：与上面空段的个数一起决定纵向位置（参考书 .ded-top 同值）。
+   调位置的顺序：先加/减空段（一次两段 = 两行），仍不够再动这个 5em。
+   必须写在本条之后：同为单类名，后写的生效。 */
+.ep-top {
+  margin-top: 5em;
 }
 
 /* 可选：题记下方的短横线。行内 img 的垂直 margin 不生效，必须 display:block，
@@ -531,22 +540,34 @@ code {
   margin: 0.4em 0;
 }
 
-/* 彩色条 + 同色系浅底：原书(《How Finance Works》)的专栏就是这两段拼的——
-   深色条压白字当标题，浅一档的同色底当正文。两段要贴住：条的 margin-bottom 与
-   底的 margin-top 都是 0，中间不留缝，否则读成两个东西。 */
+/* 彩色条 + 同色系浅底：原书(《How Finance Works》)的专栏就是这两段拼的。
+   **结构必须是一个外层 div 带浅底，标题条是它内部的第一个 div**（不是两个相邻 div）：
+   本地 Chrome 把「条 + 底」两个相邻 div 排得严丝合缝，但真机上微信读书会给相邻块
+   注入块间距，两个 div 之间就露出一条页面底的缝。合成一块之后底色连续，
+   不管 App 给内部块加多少 margin，露出来的都是浅底，缝就不存在了（2026-11-29 真机反馈）。 */
 
+/* 外层：整块的浅底。padding 全清，交给内部元素各自管 */
+.panel-green {
+  background-color: #CBDDD7;
+  margin: 1.2em 0;
+  padding: 0;
+}
+
+/* 内部标题条：贴着外层顶部，左右撑满 */
 .bar-green {
   background-color: #27856B;
   color: #FFFFFF;
-  margin: 1.2em 0 0;
-  padding: 0.5em 0.75em;
+  margin: 0;
+  padding: 0.5em 0.85em;
   font-weight: bold;
 }
 
-/* 只把下边距收掉的浅底：接在彩色条下面用 */
-.panel-flush {
-  margin: 0 0 1.2em;
+/* 内部正文：段间留白用 margin，底色由外层提供，缝里露出的还是浅绿 */
+.panel-in-p {
+  margin: 0;
+  padding: 0.6em 0.85em 0.2em;
 }
+
 
 /* ---- 封面 / 书名页 ------------------------------------------------------ */
 

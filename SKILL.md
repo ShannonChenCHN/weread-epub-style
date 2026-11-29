@@ -28,7 +28,7 @@ description: >
   作者实体名、书城条目匹配、同名条目定向、封面决定匹配、换封面才有推荐值、下架书还能识别吗**、
   **标题间距、讲标题间距、章标题间距、两行标题、标题行距大、标题间距宽**。
 category: 工具
-version: 2.3.1
+version: 2.4.0
 license: CC-BY-4.0
 ---
 
@@ -466,17 +466,17 @@ body   { background: #FDEEED; }
 - **不要在外面再包一层 div**：margin 会穿透到包装层，留白整体上移或失效，
   这类「留白突然不对」的返工已发生过两次。底色靠 `html`/`body`/`body.class` 三处，与外壳无关。
 
-**题记页**：`.epigraph` 里先放 **8 个 `.ep-sp` 空段**，再放 `.ep-quote`（只负责
-`margin: 5em 0 0` 把引文再压下来），里面**一行一个 `.ep-l`**。
+**题记页**：`.epigraph` 里先放 **10 个 `.ep-sp` 空段**（`div`，不是 `p`），再放 `.ep-quote`（`margin:0`），
+第一行加 `.ep-top{margin-top:5em}` 再压下来，里面**一行一个 `.ep-l`**。
 引文用 **`div` 而非 `p`**（`p` 会被首行缩进顶偏，居中行整体右移约两字）。样板书这一页
 **只放引文**，不排横线、不排署名——一句话被三道元素（引文 / 横线 / 署名）切成三段，
 留白和节奏都不如单独一句干净。
 
 ```html
 <div class="epigraph">
-<p class="ep-sp">　</p>   <!-- ×8，一个空段正好一行 -->
+<div class="ep-sp">　</div>   <!-- ×10，一个空段正好一行 -->
 <div class="ep-quote">
-<div class="ep-l">排版不是把字排整齐，</div>
+<div class="ep-l ep-top">排版不是把字排整齐，</div>
 <div class="ep-l">而是把作者的意思，</div>
 <div class="ep-l">翻译成读者愿意读下去的样子。</div>
 </div>
@@ -485,11 +485,12 @@ body   { background: #FDEEED; }
 
 ```css
 .epigraph { text-align: center; }             /* 不要再写 margin-top 百分比 */
-.ep-sp    { font-size: 1em; margin: 0; }      /* 空段自带 margin 会一段不止一行 */
-.ep-quote { margin: 5em 0 0; }
+.ep-sp    { font-size: 1em; margin: 0; }      /* div 空段，一段正好一行 */
+.ep-quote { margin: 0; }                      /* 外层只做居中兜底，不承担间距 */
 .ep-l     { font-size: 1em; letter-spacing: 0.05em; text-align: center;
             font-family: "汉仪楷体S", "ETrump KaiTi", "PingFang SC", sans-serif;
             margin: 0.5em 0; }
+.ep-top   { margin-top: 5em; }                /* 写在 .ep-l 之后，单类名后写生效 */
 ```
 
 - 引文按**逗号断行**，一行一个分句，逗号留在行尾。
@@ -531,9 +532,12 @@ body   { background: #FDEEED; }
 
 - 色值照原书 PDF 取样，压得越淡越好；一本书只挑一种，别混用。**浅底配深字**最省事，
   深浅两个主题都不出事。框里不要再套第二个框——读者会读成表格。
-- **原书的形态是「彩色条 + 同色浅底」两段拼起来的**：条压白字当标题（`.bar-green`，上边距 1.2em、
-  下边距 0），底接正文（`.panel-green` + `.panel-flush`，上边距 0）。**两者必须贴死**，
-  中间一有缝就读成两个东西。底色取同色系浅一档，绿条配绿底、橙条配橙底，别串色。
+- **原书的形态是「彩色条 + 同色浅底」两段拼起来的**：**外层一个 `.panel-green` 带浅底，
+  标题条 `.bar-green` 是它内部的第一个 div，正文 `.panel-in-p` 也是它的子元素**。
+  千万别写成两个相邻的 div（条一个、底一个）——本地 Chrome 排得严丝合缝（实测深绿止于 y2658、
+  浅绿起于 y2659），但真机上微信读书会给相邻块注入间距，缝里露出页面底色，就读成两个东西。
+  合成一块之后，缝里露出的还是浅底，看不出接缝（2026-11-29 真机反馈）。底色取同色系浅一档，
+  绿条配绿底、橙条配橙底，别串色。
 - **深底白字有一条硬规矩：底色与白字的对比度必须 ≥ 4.5:1**，否则微信读书**强制改写前景色**——
   日间主题下白字变黑字，黑压彩条，设计当场失效。改字色、加 `!important` 全无效，被改的就是颜色本身。
 - **真机实测的临界值落在 4.46 与 4.50 之间，就是 WCAG 那条 4.5 线**（《How Finance Works》四轮探针定案：
@@ -597,9 +601,11 @@ CSS 排不出分数线，真机也没有 flex/grid，靠负边距叠层在读者
   这段只含拉丁字母，指定西文字体不牵动中文字体；真机不认这条 `font-family` 时，
   最坏退回正文斜体，字号与位置都不变。
 - 上下标用 `<sub>` / `<sup>` **元素**承载，字号由模板统一压到 `0.75em`，别再叠类名（会压成 0.56em）。
-- **上下标同时出现（`M₁ᵈ` 这类）**：CSS 做不到「同一基位上下各挂一个」（要绝对定位，阅读器没有），
-  只能两个元素并排，**先写下标、再写上标**：`<span class="var">M</span><sub>1</sub><sup><span class="var">d</span></sup>`。
-  《经济学原理（宏观经济学分册）》第 34 章整章都是这个顺序。次序反了，上标会被推到左边、读成「M + 一个下标」。
+- **上下标同时出现（`Mᵈ₁` 这类）**：CSS 做不到「同一基位上下各挂一个」（要绝对定位，阅读器没有），
+  只能两个元素并排，**先写上标、再写下标**：`<span class="var">M</span><sup><span class="var">d</span></sup><sub>1</sub>`。
+  斜体字母顶端向右探出，上标紧跟其后正好接住；下标落在后面与字母底端对齐，两者横向更接近。
+  本地实测（64px、Times 斜体）：先上后下时上标 x542–558、下标紧随其后并排；
+  反过来先下后上时上标被推到 x587–603、比下标右出约 70px，上下错开一截（2026-11-29）。
 - **头顶记号两条路，都要留**：
   | 做法 | 写法 | 优点 | 代价 |
   |---|---|---|---|
@@ -698,7 +704,7 @@ CSS 排不出分数线，真机也没有 flex/grid，靠负边距叠层在读者
 - `references/bookstore-matching.md`：**导入书关联书城条目的完整 SOP**（书城字段查询 URL、三轮真机证据、
   已排除项、排查清单），§六 是它的摘要版。
 - **样板书（自测 / 交付前对照用）**：`epub/weread-epub-style-sample-1.0.epub`
-  —— 4 章 / 24 个 xhtml / 约 0.77 万字 / 85 条规则（v2.0.0 起按「规则 → 示例 → 用法」重排，
+  —— 4 章 / 24 个 xhtml / 约 0.78 万字 / 87 条规则（v2.0.0 起按「规则 → 示例 → 用法」重排，
   每条样式一屏可查）。含书名页、作者简介、内容简介、版权页（CIP 版式）、题记、前言、
   章扉页、节、小节、引文两式、图题与图注、表（截图表）、公式五式、专栏框、弹注、
   通栏线与短分隔线、自检清单、落款、后记。
@@ -722,12 +728,12 @@ CSS 排不出分数线，真机也没有 flex/grid，靠负边距叠层在读者
 | 书名页 | `titlepage.xhtml` | `.t-name` `.t-sub` `.t-author` `.t-pub` `.t-note` |
 | 作者简介 / 内容简介 | `author.xhtml` `intro.xhtml` | `h2.front-h` + 官方类 `secondTitle`（宋体标题）+ `.bio-p` |
 | 版权页（CIP 版式 + 整页底色） | `copyright.xhtml` + `cip-page.css` | `.cip-head` + `.cr-line`（每行一个 div、`margin:0`）+ 2 个 `.cr-gap` + `.cr-push`（2.5em 留白）+ `.cpy-hr`（1px 纯黑、`margin:0`，上下只吃行盒行距）；**无标题**，首行直接是编目行 |
-| 题记页 | `epigraph.xhtml` | `.epigraph`（`text-align:center` 兜底，不写百分比）+ **8 个 `.ep-sp` 空段**（`margin:0`，一段一行）+ `.ep-quote{margin:5em 0 0}` + 里面**一行一个 `.ep-l`**（`margin:0.5em 0`）——整套抄《经济学原理》献词页，实测首行墨迹 344px、行间 24.5px 与参考页完全一致（v2.3.0）；**只有引文**，横线与署名已删（可选类 `.ep-rule` / `.ep-name` 仍在模板里） |
+| 题记页 | `epigraph.xhtml` | `.epigraph`（`text-align:center` 兜底，不写百分比）+ **10 个 `.ep-sp` div 空段**（`margin:0`，一段一行）+ `.ep-quote{margin:0}` + 第一行 `.ep-top{margin-top:5em}` + 里面**一行一个 `.ep-l`**（`margin:0.5em 0`）——v2.3.0 的 8 段版与参考书逐位一致（344px/24.5px），真机仍嫌上留白小，现 10 段实测首行墨迹 408px、行间 24.5px（v2.4.0）；**只有引文**，横线与署名已删（可选类 `.ep-rule` / `.ep-name` 仍在模板里） |
 | 章扉页（两行标题，整页同色） | `ch01.xhtml`–`ch04.xhtml` | `h1.firstTitle` + `.chap-front`（色 `#8a3b2e`）+ `.ch-num` + 4 个 `.flat` 空段下推 |
 | 节 / 小节 | 各 `chNN-sN.xhtml` | `h2.sec` + `secondTitle`（1.45em、主题色、下方同色 1px 通栏装饰线）/ `h3.sub` + `thirdTitle`（1.16em、同色，**不带序号**） |
 | 前言 / 后记 | `preface.xhtml` `houji.xhtml` | `h1.pn-title.firstTitle`（居左 + 同色装饰线）+ 末尾 `.sign`（楷体署名，后记只署名） |
 | 专栏框 | `ch02-s4.xhtml` | `.col-box`（1px 同色外框，只此一道）+ `.col-h`（同色加粗标题，无线）+ `.col-p` |
-| 带底色的专栏 | `ch02-s4.xhtml` | 浅底深字：`.panel` + `.panel-peach` / `.panel-green` / `.panel-blue` + `.panel-h` / `.panel-p`；彩色条压白字：`.bar-green` + `.panel-green` + `.panel-flush`（条与底贴死），**底色必须 ≥4.5:1** 否则白字被强制改色 |
+| 带底色的专栏 | `ch02-s4.xhtml` | 浅底深字：`.panel` + `.panel-peach` / `.panel-blue` + `.panel-h` / `.panel-p`；彩色条压白字：**一个外层 `.panel-green`**（浅底）+ 内部 `.bar-green`（深绿条压白字，4.51:1）+ `.panel-in-p`（正文）——**条与正文同一个外层 div，不能是两个相邻 div**，否则真机块间距露缝；底色必须 ≥4.5:1 |
 | 引文两式 | `ch02-s1.xhtml` | `.quote-kai` / `.quote-kai-bq` + `.quote-src`（楷体、颜色随正文、与引文**同字号**） |
 | 图题 / 图注 | `ch02-s2.xhtml` `ch03-s1.xhtml` | `.fig-c` + `.cap-t`（图题，楷体黑字居中）+ `.cap-s`（图注，同款再小一号） |
 | 高图（竖版） | `ch02-s2.xhtml` | `fig-tall.png`（720×1080）：高度没有 CSS 杠杆，画布定死；缩到版心后占大半屏，值不值得占由内容决定 |
