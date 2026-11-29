@@ -426,6 +426,77 @@ def make_fig_grid(out: Path):
     return path
 
 
+def make_fig_tall(out: Path):
+    """竖图示例：一屏就是一屏的上限。
+
+    高图没有 CSS 杠杆可用——阅读器按图片像素尺寸排，写 max-height 也不保证生效，
+    更没有 vh。所以「多高」必须在这一步定：画布 720×1080（2:3），缩到版心宽 360
+    之后高 540，手机上就是大半屏。真要它矮，只能重排内容，不能靠样式压。
+    """
+    w, h = 720, 1080
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+
+    base_y, plot_left, plot_right = 960, 90, 660
+    grid = (217, 207, 189, 255)
+    bar_fill = (240, 232, 215, 255)
+
+    # 横向网格 + 刻度标注（0 / 20 / 40 / 60 / 80）
+    f_axis = pick_font(FONT_LATIN, 30)
+    for i in range(5):
+        y = base_y - i * 210
+        draw.line([(plot_left, y), (plot_right, y)], fill=grid, width=2 if i == 0 else 1)
+        draw.text((plot_left - 18, y), str(i * 20), font=f_axis, fill=MUTED, anchor="rm")
+
+    bars = [("2022", 300), ("2023", 420), ("2024", 540), ("2025", 650), ("2026", 780)]
+    bw, gap = 82, 34
+    x = plot_left + ((plot_right - plot_left) - (len(bars) * bw + (len(bars) - 1) * gap)) // 2
+    f_year = pick_font(FONT_LATIN, 32)
+    for year, val in bars:
+        top = base_y - val
+        draw.rectangle([x, top, x + bw - 1, base_y - 1], fill=bar_fill, outline=ACCENT + (255,), width=2)
+        draw.text((x + bw // 2, base_y + 34), year, font=f_year, fill=MUTED, anchor="mm")
+        x += bw + gap
+
+    path = out / "fig-tall.png"
+    img.save(path, "PNG", optimize=True)
+    return path
+
+
+def make_fig_wide(out: Path):
+    """宽图示例：缩得最狠，字要按缩完的尺寸反推。
+
+    画布 720×190，缩到版心宽 360 之后只剩一半，高 95。画布上 28px 的字落到屏幕是
+    14px——正好是能读的下限。同一张图若按 1440 宽画，缩完只剩四分之一，字就糊了。
+    """
+    w, h = 720, 190
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+
+    boxes = ["草稿", "校对", "打包", "上架"]
+    bw, bh, gap = 130, 70, 60
+    total = len(boxes) * bw + (len(boxes) - 1) * gap
+    x = (w - total) // 2
+    y0 = (h - bh) // 2
+    f_box = pick_font(FONT_SERIF_BOLD, 30)
+
+    for i, label in enumerate(boxes):
+        draw.rectangle([x, y0, x + bw - 1, y0 + bh - 1],
+                       fill=(240, 232, 215, 255), outline=ACCENT + (255,), width=2)
+        draw.text((x + bw // 2, y0 + bh // 2), label, font=f_box, fill=INK, anchor="mm")
+        if i < len(boxes) - 1:
+            ax0, ax1 = x + bw + 12, x + bw + gap - 12
+            cy = y0 + bh // 2
+            draw.line([(ax0, cy), (ax1 - 6, cy)], fill=ACCENT + (255,), width=2)
+            draw.line([(ax1 - 14, cy - 7), (ax1 - 6, cy), (ax1 - 14, cy + 7)],
+                      fill=ACCENT + (255,), width=2)
+        x += bw + gap
+
+    path = out / "fig-wide.png"
+    img.save(path, "PNG", optimize=True)
+    return path
+
+
 def main():
     ap = argparse.ArgumentParser(description="生成样板书图片")
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
@@ -445,6 +516,8 @@ def main():
         "fig-grid.png",
         "fig-table.png",
         "fig-formula.png",
+        "fig-tall.png",
+        "fig-wide.png",
         "glyph-m1d.png",
         "note.png",
     ]
@@ -460,6 +533,8 @@ def main():
         make_fig_grid(out),
         make_fig_table(out),
         make_formula(out),
+        make_fig_tall(out),
+        make_fig_wide(out),
         make_glyph(out),
     ]
     note_dst = out / "note.png"

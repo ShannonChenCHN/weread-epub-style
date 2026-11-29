@@ -12,21 +12,38 @@
 
 <h3 class="sub thirdTitle">图片尺寸出图时定死</h3>
 <p>样式表里的百分比宽度、最大宽度在真机上会被忽略，图片按自己的像素尺寸出现。所以要多宽就出多宽：示意图900px以内，封面1000×1500，注字角标48px见方。容器只负责居中，用块级div加text-align:center；不用figure和figcaption，App不认它们的块级布局，图注会挤到图右侧去。</p>
-<pre>&lt;div class="fig-c"&gt;&lt;img src="images/fig-plate.png" alt="图1.1版心与页边"/&gt;&lt;/div&gt;</pre>
+<pre>&lt;div class="fig-c"&gt;&lt;img src="images/fig-plate.png" alt="图2.1版心与页边"/&gt;&lt;/div&gt;</pre>
 
 <h3 class="sub thirdTitle">图题在上，图注在下</h3>
 <p>一张图跟着两行字：图题0.9em、图注0.85em，都是楷体、黑字、居中。次序是图、图题、图注，中间不插段落。构建脚本有断言：有cap-t必须有cap-s，且cap-s不许排在cap-t前面。</p>
-<div class="fig-c"><img src="images/fig-plate.png" alt="图1.1版心与页边"/></div>
-<div class="cap-t">图1.1　版心与页边</div>
+<div class="fig-c"><img src="images/fig-plate.png" alt="图2.1版心与页边"/></div>
+<div class="cap-t">图2.1　版心与页边</div>
 <div class="cap-s">资料来源：本书排版稿</div>
 <p>外框是页面，实心块是文字实际占据的区域，四边的细线标出页边距。这三个量都不由你定：边距跟屏幕宽度与阅读器设置走，版心高度跟字号与行距走。你能定的只有块内的事，详见3.1。</p>
-<pre>&lt;div class="cap-t"&gt;图1.1　版心与页边&lt;/div&gt;
+<pre>&lt;div class="cap-t"&gt;图2.1　版心与页边&lt;/div&gt;
 &lt;div class="cap-s"&gt;资料来源：本书排版稿&lt;/div&gt;</pre>
+
+<h3 class="sub thirdTitle">高图：一屏就是一屏的上限</h3>
+<p>竖图难办的地方在高度：样式表里没有视口高度可用，写最大高度也不保证生效——阅读器按图片自己的像素尺寸排。所以<strong>多高必须在出图时定</strong>，CSS只负责别溢出。</p>
+<div class="fig-c"><img src="images/fig-tall.png" alt="图2.2五期产出走势（竖图）"/></div>
+<div class="cap-t">图2.2　五期产出走势（竖图）</div>
+<div class="cap-s">注：画布720×1080，缩到版心宽之后高540，手机上占去大半屏。</div>
+<p>这一张就要掉大半屏。判断标准只有一条：这张图是不是读者要停下来看的东西。是，就让它占屏；只是随手示意，就重排——横过来做、把图例挪到右侧、或者拆成两张。别指望用样式压，压不动。</p>
+<pre>&lt;div class="fig-c"&gt;&lt;img src="images/fig-tall.png" alt="图2.2五期产出走势（竖图）"/&gt;&lt;/div&gt;
+&lt;div class="cap-t"&gt;图2.2　五期产出走势（竖图）&lt;/div&gt;
+&lt;div class="cap-s"&gt;注：画布720×1080，缩到版心宽之后高540。&lt;/div&gt;</pre>
+
+<h3 class="sub thirdTitle">宽图：缩得最狠，字要按缩完的尺寸反推</h3>
+<p>宽图不会溢出：超过版心的图按比例缩到版心宽，这一点阅读器替你做。代价是<strong>等比缩</strong>——720宽的画布落到360的版心，只剩一半；按1440宽画，只剩四分之一。所以宽图上的字要按「缩完多大」反推：画布上28px，屏幕上是14px，正好在能读的下限。</p>
+<div class="fig-c"><img src="images/fig-wide.png" alt="图2.3一次交付的四步（宽图）"/></div>
+<div class="cap-t">图2.3　一次交付的四步（宽图）</div>
+<div class="cap-s">注：画布720×190，缩到版心宽之后高95，像一条标签，不占屏。</div>
+<p>同一条流程，画成宽条只占95px高，画成竖列就顶掉半屏——内容一样，代价差六倍。宽图的用处就在这里：它天生适合「一行看完」的东西，流程、时间轴、参数表都归它。</p>
 
 <h3 class="sub thirdTitle">表：三列内改列表，四列以上出图</h3>
 <p>流式排版里列宽一律被压成等分，七八列挤成一团。三列以内改成一条一行的小列表，怎么折行都读得懂；四列以上整表画成图片，按图的规矩配表题与表注。这张表本身就是一个例子——它没有用table标签。</p>
-<div class="fig-c"><img src="images/fig-table.png" alt="表1.1 三种表格处理方式的真机表现"/></div>
-<div class="cap-t">表1.1　三种表格处理方式的真机表现</div>
+<div class="fig-c"><img src="images/fig-table.png" alt="表2.1 三种表格处理方式的真机表现"/></div>
+<div class="cap-t">表2.1　三种表格处理方式的真机表现</div>
 <div class="cap-s">注：三列以内还能保住结构，七列以上只能截图。</div>
 </body>
 </html>
